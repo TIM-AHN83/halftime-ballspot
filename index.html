@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>하프타임 공 찰 곳</title>
+<meta name="claude:search" content="전국에서 아이와 공을 찰 수 있는 공공 풋살장·축구장·다목적구장을 무료, 3만 원 미만, 3만 원 이상으로 나눠 보여 주는 정보 앱. 전국 지도에서 시·도를 누르면 그 지역이 확대되고 시·군·구 경계와 색 핀이 나오며, 요금·종류로 걸러 볼 수 있다. 장소 카드에는 요금·예약처·예약 열리는 때가 있고, 지역별 공식 예약 사이트와 구장 등록 DM 안내가 있다. 공 찰 곳 지도, 축구장 찾기, 풋살장 예약 안내.">
+<meta name="description" content="전국 공공 풋살장·축구장을 무료·요금별로 지도에서 찾아보세요. 요금, 예약 방법, 예약 열리는 때까지 공식 안내로 확인했어요.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="하프타임 공 찰 곳 · 아이랑 공 찰 곳, 무료는 어디?">
+<meta property="og:description" content="전국 공공 풋살장·축구장을 무료·요금별로 지도에서 찾아보세요.">
+<meta property="og:image" content="https://tim-ahn83.github.io/halftime-ballspot/img/hero.jpg">
+<meta property="og:url" content="https://tim-ahn83.github.io/halftime-ballspot/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap">
+<style>
+/* VOICE everyday, 부모와 선수가 휴대폰으로 빠르게 찾는 동네 안내
+   IDEA 클럽하우스 게시판에 붙은 '공 찰 곳 지도'와 장소 카드 (A 미니어처 그림 + B 지도 카드)
+   PICTURE 위: 미니어처 지도 그림 / 가운데: 실제 행정구역 경계로 그린 전국 지도, 시·도를 누르면 확대되고 색 핀이 나옴
+   COLOUR 하프타임 디자인규칙: 크림 종이 바탕, 곤색 글자·버튼, 주황 강조, 초록·빨강은 요금 상태만, 바다·강은 하늘색
+   TYPE Noto Sans KR 400~900
+   LAYOUT 휴대폰: 그림 → 거르기 → 지도 → 카드 목록 / 넓은 화면: 왼쪽 지도(따라옴) + 오른쪽 카드 */
+:root{color-scheme:light;--paper:#F5ECD9;--cream:#FAF3E4;--navy:#26335B;--navy2:#3A4A7A;--orange:#F2A446;--ochre:#B77E48;--brown:#70583C;--ink:#1B2333;--line:rgba(38,51,91,.14);--good:#38A86B;--alert:#E0533D;--sky:#8DB6E0;--sh:0 6px 18px rgba(38,51,91,.12);--land2:color-mix(in srgb,#F5ECD9 89%,#70583C)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+[hidden]{display:none!important}
+#kinds{display:contents}
+body{background:var(--paper);color:var(--ink);font:16px/1.55 'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:break-word}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+.top{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;height:56px}
+.wm{display:flex;align-items:baseline;gap:6px;font-weight:900;color:var(--navy);font-size:20px;text-decoration:none}
+.wm i{width:9px;height:9px;border-radius:50%;background:var(--orange);display:inline-block}
+.wm span{color:var(--ochre);font-size:17px;font-weight:800}
+.ghost{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--navy);background:var(--cream);color:var(--navy);font:inherit;font-weight:800;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+.hero{position:relative;margin-top:16px;border-radius:12px;overflow:hidden;box-shadow:var(--sh);height:clamp(190px,30vw,320px);background:#c9a77f}
+.hero img{width:100%;height:100%;object-fit:cover;object-position:50% 62%;display:block}
+.hero .t{position:absolute;left:0;right:0;bottom:0;padding:48px 20px 16px;background:linear-gradient(rgba(27,35,51,0),rgba(27,35,51,.88))}
+.pill{display:inline-block;background:var(--orange);color:var(--navy);font-weight:800;font-size:14px;line-height:20px;padding:4px 12px;border-radius:999px}
+h1{margin:8px 0 4px;color:var(--cream);font-weight:900;font-size:clamp(28px,4.6vw,42px);line-height:1.1;letter-spacing:-.02em;text-wrap:balance}
+.hero p{margin:0;color:rgba(250,243,228,.88);font-size:14px}
+.sec{margin-top:16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.scroll{display:flex;gap:8px;overflow-x:auto;padding:2px 16px 8px;margin:0 -16px;scrollbar-width:thin}
+.scroll>*{flex:none}
+.lab{font-size:14px;font-weight:800;color:var(--brown);margin-right:4px}
+.chip{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--cream);color:var(--navy);font:inherit;font-size:15px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.chip[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.chip .d{width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 2px #fff}
+.chip .n{font-weight:700;opacity:.75}
+.chip.zero{color:var(--brown);background:transparent;font-weight:700}
+select{min-height:44px;font:inherit;font-size:16px;font-weight:700;color:var(--navy);background:var(--cream);border:1px solid var(--line);border-radius:10px;padding:0 12px}
+:is(select,.chip,.btn,.ghost,.mapbtn):focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+.main{display:grid;gap:16px;margin-top:8px}
+@media(min-width:900px){.main{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start}.mapcard{position:sticky;top:72px}}
+.card{background:var(--cream);border-radius:12px;box-shadow:var(--sh)}
+.mapcard{padding:16px;scroll-margin-top:64px}
+@media(max-width:420px){.mapcard{padding:12px 10px}}
+.mapcard h2,.blk h2{margin:0;color:var(--navy);font-size:20px;font-weight:900;line-height:28px}
+.hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.hd small{color:var(--brown);font-size:13px;text-align:right}
+.fig{position:relative;aspect-ratio:5/6;max-height:76vh;width:100%;margin-top:8px;border-radius:10px;overflow:hidden;background:color-mix(in srgb,#8DB6E0 34%,#FAF3E4);border:1px solid var(--line)}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
+.fig .msg{position:absolute;inset:0;display:grid;place-items:center;color:var(--navy2);font-weight:700;padding:16px;text-align:center}
+.mapbtn{position:absolute;left:8px;top:8px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--navy);background:var(--cream);color:var(--navy);font:inherit;font-weight:800;font-size:15px;cursor:pointer;box-shadow:var(--sh)}
+.scale{position:absolute;left:10px;bottom:8px;font-size:11px;font-weight:700;color:var(--navy2);pointer-events:none}
+.scale i{display:block;height:5px;border:1.5px solid var(--navy2);border-top:0;margin-bottom:1px}
+#map .nb{fill:color-mix(in srgb,#70583C 15%,#FAF3E4);stroke:color-mix(in srgb,#70583C 15%,#FAF3E4);stroke-width:5;stroke-linejoin:round}
+#map .sido{fill:#F5ECD9;stroke:rgba(38,51,91,.6);stroke-width:1;vector-effect:non-scaling-stroke;stroke-linejoin:round;fill-rule:evenodd;cursor:pointer}
+#map .sido.dim{fill:var(--land2);stroke:rgba(38,51,91,.35)}
+#map .sido.cur{fill:#FAF3E4;cursor:default}
+@media(hover:hover){#map .sido:not(.cur):hover{fill:color-mix(in srgb,#F2A446 34%,#F5ECD9)}}
+#map .under{fill:none;stroke:var(--land2);stroke-width:3;vector-effect:non-scaling-stroke;pointer-events:none}
+#map .unit{fill:#FAF3E4;stroke:rgba(183,126,72,.8);stroke-width:.8;vector-effect:non-scaling-stroke;stroke-linejoin:round;fill-rule:evenodd;pointer-events:none}
+#map .outline{fill:none;stroke:#26335B;stroke-width:1.8;vector-effect:non-scaling-stroke;stroke-linejoin:round;pointer-events:none}
+#map .river{fill:none;stroke:#8DB6E0;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#map .inset{fill:none;stroke:rgba(38,51,91,.45);stroke-width:1;vector-effect:non-scaling-stroke;stroke-dasharray:3 3;pointer-events:none}
+#map text{font-family:inherit;font-weight:800;pointer-events:none}
+#map .rg,#map .pin{cursor:pointer}
+#map :is(.rg,.pin,.sido):focus-visible{outline:2px solid var(--orange)}
+#ov{transition:opacity .2s}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;font-size:14px;font-weight:700;margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:50%}
+.count{margin:0 0 8px;font-size:15px;color:var(--brown);font-weight:700}
+.list{display:grid;gap:12px}
+.pc{padding:16px;scroll-margin-top:72px;transition:box-shadow .2s}
+.pc.on{box-shadow:0 0 0 3px var(--orange),var(--sh)}
+.pc-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--brown);font-weight:700}
+.fee{color:#fff;font-weight:900;font-size:14px;padding:3px 12px;border-radius:999px;white-space:nowrap}
+.fee.cheap{color:var(--navy)}
+.pc h3{margin:8px 0 2px;color:var(--navy);font-size:20px;line-height:28px;font-weight:900}
+.price{font-size:26px;font-weight:900;letter-spacing:-.01em}
+.thumb{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;margin-top:10px;display:block}
+.pc dl{margin:10px 0 0;border-top:1px solid var(--line);padding-top:8px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:15px}
+.pc dt{font-weight:900;color:var(--navy);white-space:nowrap}
+.pc dd{margin:0}
+.pc ul{margin:0;padding-left:18px}
+.src{margin-top:8px;font-size:13px;color:var(--brown);overflow-wrap:anywhere}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn{min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:10px;font-weight:800;font-size:15px;text-decoration:none;border:1px solid var(--navy);background:var(--cream);color:var(--navy);cursor:pointer;font-family:inherit}
+.btn.pri{background:var(--navy);color:#fff}
+.btn.org{background:var(--orange);color:var(--navy);border-color:var(--orange)}
+@media(max-width:420px){.btn{padding:0 12px;font-size:14px}.btns{gap:6px}}
+.more{width:100%;justify-content:center}
+.hint{padding:14px 16px;border:1.5px dashed rgba(112,88,60,.5);border-radius:12px;color:var(--brown);font-size:15px}
+.hint b{color:var(--navy)}
+.blk{padding:20px;margin-top:24px;scroll-margin-top:64px}
+.steps{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:10px;counter-reset:s}
+.steps li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;align-items:start;counter-increment:s}
+.steps li::before{content:counter(s);width:32px;height:32px;border-radius:50%;background:var(--orange);color:var(--navy);font-weight:900;display:grid;place-items:center}
+.steps b{color:var(--navy)}
+h3.sub{margin:20px 0 0;color:var(--navy);font-size:17px;font-weight:900}
+.prow{display:grid;grid-template-columns:52px minmax(0,1fr);gap:2px 12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.prow .r{grid-row:span 2;align-self:start;font-weight:900;color:var(--navy);background:var(--paper);border-radius:999px;text-align:center;font-size:13px;padding:2px 0}
+.prow a{font-weight:800;color:var(--navy);overflow-wrap:anywhere}
+.prow span{color:var(--ink)}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:800;color:var(--navy)}
+.note{background:var(--paper);border-left:4px solid var(--orange);padding:10px 12px;border-radius:0 10px 10px 0;margin-top:12px;font-size:15px}
+.owner{background:var(--navy);color:var(--cream)}
+.owner h2{color:#fff}
+.owner p{margin:8px 0 0}
+.owner .id{color:var(--orange);font-weight:900;white-space:nowrap}
+.owner ul{margin:10px 0 0;padding-left:18px}
+.grid2{display:grid;gap:16px;margin-top:16px}
+@media(min-width:720px){.grid2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.grid2 .blk{margin-top:0}
+.blk p{margin:8px 0 0}
+.foot{margin:24px 0 40px;font-size:13px;color:var(--brown);line-height:1.7}
+@media(prefers-reduced-motion:reduce){.pc,#ov{transition:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="wm" href="#top"><b>하프타임</b><i></i><span>공 찰 곳</span></a>
+  <a class="ghost" href="https://tim-ahn83.github.io/halftime-quiz/" target="_blank" rel="noopener">축구 퀴즈</a>
+</div></header>
+<main class="wrap" id="top">
+  <section class="hero">
+    <img src="img/hero.jpg" alt="미니어처로 만든 도시 지도 위 축구장 깃발들과, 공을 든 아이 인형의 뒷모습">
+    <div class="t"><span class="pill">우리 동네 숨은 축구장 지도</span><h1>아이랑 공 찰 곳, 무료는 어디?</h1><p id="upd">공식 안내로 확인한 곳만 모았어요</p></div>
+  </section>
+
+  <section class="sec" aria-label="걸러 보기">
+    <div class="scroll" id="regions" role="group" aria-label="지역"></div>
+    <div class="row" id="fees"></div>
+    <div class="row" style="margin-top:8px">
+      <span class="lab">종류</span><span class="row" id="kinds"></span>
+      <span class="row" id="guwrap" hidden><label class="lab" for="gu" style="margin-left:8px">시·군·구</label><select id="gu"></select></span>
+    </div>
+  </section>
+
+  <div class="main">
+    <section class="card mapcard" id="mapcard" aria-label="지도">
+      <div class="hd"><h2 id="maptitle">전국 지도</h2><small id="maphint">지역을 누르면 확대돼요</small></div>
+      <div class="fig" id="fig">
+        <svg id="map" role="img" aria-label="공 찰 곳 지도"><g id="g-base"></g><g id="g-sgg"></g><g id="g-top"></g><g id="ov"></g></svg>
+        <div class="msg" id="mapmsg">지도 불러오는 중…</div>
+        <button class="mapbtn" id="back" type="button" hidden>‹ 전국 지도</button>
+        <div class="scale" id="scale" hidden><i></i><span></span></div>
+      </div>
+      <div class="legend"><span><i style="background:var(--good)"></i>무료</span><span><i style="background:var(--orange)"></i>3만 원 미만</span><span><i style="background:var(--alert)"></i>3만 원 이상</span></div>
+      <p class="src" style="text-align:center">핀 위치는 동네 수준의 대략이에요. 정확한 위치는 카드의 '네이버 지도'에서 확인해 주세요.</p>
+    </section>
+    <section aria-label="장소 목록">
+      <p class="count" id="count"></p>
+      <div class="list" id="list"></div>
+    </section>
+  </div>
+
+  <section class="card blk" id="how">
+    <h2>예약 이렇게 해요</h2>
+    <ol class="steps">
+      <li><span><b>우리 지역 예약 창구 찾기</b> · 지역마다 예약 사이트가 달라요. 아래 표에서 공식 사이트로 가세요.</span></li>
+      <li><span><b>미리 가입하고 본인 인증</b> · 대부분 회원가입과 실명 인증이 필요해요. 결제 수단도 준비해 두세요.</span></li>
+      <li><span><b>예약 열리는 때 확인</b> · 30일 전부터, 매달 정해진 날 등 곳마다 달라요. 카드의 '열림'을 보세요.</span></li>
+      <li><span><b>날짜·시간 고르고 신청</b> · 무료 시설도 신청을 끝내야 시간이 잡혀요. 승인을 기다려야 하는 곳도 있어요.</span></li>
+      <li><span><b>예약확인증과 신분증 챙기기</b> · 예약한 사람이 직접 가야 하는 곳이 많아요. 남에게 넘기면 이용이 막힐 수 있어요.</span></li>
+    </ol>
+    <p class="note">매크로·대리 예약은 쓰지 마세요. 너무 빨리 끝난 예약은 부정 예약으로 보고 취소하는 곳도 있어요.</p>
+    <h3 class="sub" id="ptitle">공식 예약 창구</h3>
+    <div id="portals"></div>
+  </section>
+
+  <section class="card blk owner" id="owner">
+    <span class="pill">구장 운영자님께</span>
+    <h2 style="margin-top:8px">우리 구장도 지도에 올리고 싶다면</h2>
+    <p>풋살장·축구장을 운영하고 계신가요? 인스타그램 <span class="id">@halftime.footballtalk</span> 으로 DM을 보내 주세요. 내용을 확인한 뒤 지도와 목록에 올려 드려요.</p>
+    <ul><li>구장 이름과 주소</li><li>요금(시간 기준)과 예약 방법</li><li>유소년·가족이 이용할 때 알아 둘 점</li></ul>
+    <div class="btns"><a class="btn org" href="https://www.instagram.com/halftime.footballtalk/" target="_blank" rel="noopener">인스타그램에서 DM 보내기</a></div>
+    <p style="font-size:14px;opacity:.85">부모님·선수 여러분이 아는 '우리 동네 공 찰 곳' 제보도 같은 DM으로 받아요.</p>
+  </section>
+
+  <div class="grid2">
+    <section class="card blk">
+      <h2>학교 운동장은요?</h2>
+      <p>개방 학교는 지역 교육청이나 학교 누리집에서 확인해요. 서울은 학교시설 예약시스템(crs.sen.go.kr)에서 구와 운동장 종류로 찾을 수 있어요. 개방 시간과 공놀이 규칙은 학교마다 달라요.</p>
+      <div class="btns"><a class="btn" href="https://crs.sen.go.kr/" target="_blank" rel="noopener">서울 학교시설 예약시스템</a></div>
+    </section>
+    <section class="card blk">
+      <h2>쉬는 시간엔 축구 퀴즈</h2>
+      <p>공 차고 와서 가족끼리 한 판. 휴대폰 하나로 다 같이 하는 하프타임 축구 퀴즈예요.</p>
+      <div class="btns"><a class="btn pri" href="https://tim-ahn83.github.io/halftime-quiz/" target="_blank" rel="noopener">축구 퀴즈 하러 가기</a></div>
+    </section>
+  </div>
+
+  <p class="foot">요금·시간·예약 방법은 바뀔 수 있어요. 가기 전에 공식 예약 페이지에서 다시 확인해 주세요. 이 앱은 예약을 대신하지 않고, 공식 안내를 모아 보여 주기만 해요.<br>지도 경계: 통계청 통계지리정보서비스(2018, 공공누리 1유형) · 주변 지형: Natural Earth. 최근 바뀐 행정구역은 실제와 다를 수 있어요.<br>하프타임 상담소 · 잠깐 쉬어 가는 축구 고민 상담소</p>
+</main>
+
+<script>
+{
+const D = {"updated":"2026-12-11","places":[{"id":"hangang-ichon-futsal","name":"한강공원 이촌 풋살장","kind":"풋살장","sido":"서울","districts":["용산구"],"fee_level":"free","price":"2시간 0원","fee_text":"1회 2시간 무료","booking":"서울시 공공서비스예약 → 체육시설","opens":"사용일 30일 전 14:00 ~ 당일 14:00","rules":["하루 전까지 취소","예약 변경 불가(취소 후 다시 예약)","예약확인증 지참"],"lat":37.5175,"lng":126.9705,"short":"이촌","image":"futsal","link":"https://yeyak.seoul.go.kr/web/main.do","link_label":"서울시 공공서비스예약","checked":"2026-12-10"},{"id":"hangang-nanji-futsal","name":"한강공원 난지 풋살장","kind":"풋살장","sido":"서울","districts":["마포구"],"fee_level":"free","price":"2시간 0원","fee_text":"1회 2시간 무료","booking":"서울시 공공서비스예약 → 체육시설","opens":"사용일 30일 전 14:00 ~ 당일 14:00","rules":["하루 전까지 취소","예약 변경 불가(취소 후 다시 예약)","예약확인증 지참"],"lat":37.5665,"lng":126.8765,"short":"난지","image":"futsal","link":"https://yeyak.seoul.go.kr/web/main.do","link_label":"서울시 공공서비스예약","checked":"2026-12-10"},{"id":"seoulforest-multi","name":"서울숲 다목적구장","kind":"다목적구장","sido":"서울","districts":["성동구"],"fee_level":"free","price":"0원 · 1회 2시간","fee_text":"무료","booking":"서울시 공공서비스예약 → 체육시설 → 다목적경기장 (선착순)","opens":"선착순","rules":["1회 최대 2시간","같은 사람 일주일에 2회 이상 예약 불가","토·일 중 1회차만"],"surface":"인조잔디 50×28m","lat":37.54629584274676,"lng":127.04079005774229,"short":"서울숲","link":"https://yeyak.seoul.go.kr/web/main.do","link_label":"서울시 공공서비스예약","checked":"2026-12-10"},{"id":"eungbong-multi","name":"응봉공원(대현산배수지) 다목적구장","kind":"다목적구장","sido":"서울","districts":["성동구"],"fee_level":"free","price":"0원 · 하루 4시간까지","fee_text":"무료","booking":"서울시 공공서비스예약 → 체육시설 → 다목적경기장","opens":"이용일 30일 전 ~ 당일","rules":["하루 최대 4시간","예약자 본인 확인","5초 이내 예약은 부정예약으로 취소될 수 있음"],"surface":"인조잔디 38×20m","lat":37.5569473910838,"lng":127.02182026085195,"short":"응봉","link":"https://yeyak.seoul.go.kr/web/main.do","link_label":"서울시 공공서비스예약","checked":"2026-12-10"},{"id":"anyangcheon-sinjeong-futsal","name":"안양천 신정교 하부 풋살장","kind":"풋살장","sido":"서울","districts":["영등포구","양천구"],"fee_level":"free","price":"2시간 0원","fee_text":"무료 (2시간 단위, 08~20시)","booking":"영등포구시설관리공단 예약","opens":"영등포구민 팀 매월 20~24일(다음 달), 남은 시간 25일~말일","rules":["팀 5명 이상","예약자 본인 신분증","양도 금지"],"lat":37.5235,"lng":126.8725,"short":"신정교","link":"https://srent.y-sisul.or.kr/anyang/page/rent/s04.info.asp","link_label":"영등포구시설관리공단","checked":"2026-12-10"},{"id":"hangang-soccer","name":"한강공원 축구장 7곳 (광나루·뚝섬·잠원·반포·이촌·양화·망원)","kind":"축구장","sido":"서울","districts":["강동구","광진구","서초구","용산구","영등포구","마포구"],"fee_level":"cheap","price":"2시간 12,000원","fee_text":"1회 2시간 12,000원 (뚝섬 1·2 야간 25,000원), 2026년 기준","booking":"서울시 공공서비스예약 → 체육시설","opens":"사용일 30일 전 14:00 ~ 당일 14:00","rules":["한 사람 하루 같은 종류 시설 1곳","하루 전까지 취소","공은 직접 준비"],"note":"2027년 요금 인상 입법예고 중(확정 아님)","pins":[[37.5485,127.1185],[37.53,127.068],[37.5205,127.012],[37.5095,126.996],[37.519,126.9755],[37.538,126.901],[37.5545,126.8945]],"short":"한강 축구장","link":"https://yeyak.seoul.go.kr/web/main.do","link_label":"서울시 공공서비스예약","checked":"2026-12-10"},{"id":"childrenpark-futsal","name":"어린이대공원 풋살장 (5:5, 3:3)","kind":"풋살장","sido":"서울","districts":["광진구"],"fee_level":"cheap","price":"2시간 15,000원부터","fee_text":"2시간 3:3 평일 15,000원·주말 19,500원 / 5:5 평일 25,000원·주말 32,500원","booking":"서울시 공공서비스예약 (선착순)","lat":37.549,"lng":127.079,"short":"어린이대공원","link":"https://sisul.or.kr/open_content/childrenpark/guidance/facility/rent_futsal.jsp","link_label":"서울시설공단 안내","checked":"2026-12-10","rules":[]},{"id":"worldcup-futsal","name":"서울월드컵경기장 풋살구장 (3면)","kind":"풋살장","sido":"서울","districts":["마포구"],"fee_level":"pricey","price":"2시간 48,000원부터","fee_text":"2시간 평일 주간 48,000원, 주말·야간 30% 가산","opens":"매월 1주차 금요일 10:00에 다음 달 예약","lat":37.5683,"lng":126.8972,"short":"월드컵경기장","link":"https://sisul.or.kr/open_content/worldcup/guidance/futsal.jsp","link_label":"서울시설공단 안내","checked":"2026-12-10","rules":[]},{"id":"nanjicheon-soccer","name":"난지천 인조잔디 축구장","kind":"축구장","sido":"서울","districts":["마포구"],"fee_level":"pricey","price":"2시간 55,000원부터","fee_text":"2시간 평일 55,000원 · 주말·공휴일 71,500원 (주간)","booking":"서울시 공공서비스예약 / 마포구청","opens":"사용일 30일 전 12:00 ~ 1일 전 24:00 선착순 (평일 주간)","rules":["예약자 본인 참석·신분증 확인","양도 금지"],"lat":37.5745,"lng":126.889,"short":"난지천","link":"https://yeyak.seoul.go.kr/web/main.do","link_label":"서울시 공공서비스예약","checked":"2026-12-10"},{"id":"childrenpark-soccer","name":"어린이대공원 인조잔디 축구장","kind":"축구장","sido":"서울","districts":["광진구"],"fee_level":"pricey","price":"2시간 55,000원부터","fee_text":"2시간 55,000원, 야간·주말·공휴일 30% 가산","note":"12세 이하 어린이·유소년 경기 우선 대관","lat":37.5468,"lng":127.0742,"short":"어린이대공원","link":"https://sisul.or.kr/open_content/childrenpark/guidance/facility/rent_turf.jsp","link_label":"서울시설공단 안내","checked":"2026-12-10","rules":[]},{"id":"gg-yongin-yeongdeok","name":"영덕레스피아 풋살장","kind":"풋살장","sido":"경기","districts":["용인시"],"fee_level":"free","price":"0원 · 1회 2시간","fee_text":"이용요금 무료 (1회 2시간, 08~22시)","booking":"용인시 공공체육시설 통합예약에서 인터넷 선착순. 문의 031-6193-6047","opens":"매월 16일 09시 기흥구민, 17일 시민, 18일 09시부터 누구나","rules":["시설당 월 3회, 하루 1회 2시간","같은 팀의 연속 사용 제한"],"surface":"풋살 1면","lat":37.272,"lng":127.075,"link":"https://publicsports.yongin.go.kr/","link_label":"용인특례시 공공체육시설 통합예약","checked":"2026-12-11","caution":"읽은 안내가 2025년 예약 공고예요. 이번 달 일정은 예약 사이트에서 다시 확인해 주세요."},{"id":"gg-yongin-suji","name":"수지체육공원 풋살장","kind":"풋살장","sido":"경기","districts":["용인시"],"fee_level":"free","price":"0원","fee_text":"이용요금 무료 (07~22시)","booking":"용인시 공공체육시설 통합예약에서 온라인 선착순","opens":"매월 16일 09시 수지구민, 17일 시민, 18일 09시부터 누구나","rules":["최소 6명","월 5회까지","사설 강습 금지"],"lat":37.32,"lng":127.088,"link":"https://publicsports.yongin.go.kr/","link_label":"용인특례시 공공체육시설 통합예약","checked":"2026-12-11","caution":"읽은 안내가 2025년 예약 공고예요. 이번 달 일정은 예약 사이트에서 다시 확인해 주세요."},{"id":"gg-yongin-sambuk","name":"삼북체육공원 풋살장","kind":"풋살장","sido":"경기","districts":["용인시"],"fee_level":"free","price":"0원 · 1회 2시간","fee_text":"이용요금 무료 (하루 1회 2시간, 08~22시)","booking":"용인시 공공체육시설 통합예약에서 인터넷 선착순. 문의 031-6193-5052","opens":"매월 15일 09시 처인구민, 17일 시민, 18일 09시부터 누구나","rules":["월 평일 5회·주말 3회까지","예약한 사람이 직접 사용(신분증 확인)","안 가면 3번째부터 30일 예약 불가"],"lat":37.25,"lng":127.27,"link":"https://publicsports.yongin.go.kr/","link_label":"용인특례시 공공체육시설 통합예약","checked":"2026-12-11","caution":"읽은 안내가 2025년 예약 공고예요. 이번 달 일정은 예약 사이트에서 다시 확인해 주세요."},{"id":"gg-seongnam-stadium","name":"성남종합운동장 인조잔디 축구장","kind":"축구장","sido":"경기","districts":["성남시"],"fee_level":"cheap","price":"2시간 10,000원부터","fee_text":"2시간 평일 주간 소경기장 10,000원 · 중경기장 20,000원 · 정규경기장 30,000원 (토·공휴일 20,000원·30,000원·40,000원)","booking":"성남도시개발공사 공공시설예약에서 대관 신청. 문의 031-754-3100(고객센터)","rules":["정기 대관이 있는 시간은 예약 불가(공지 확인)","야간은 요금이 더 비싸요(소경기장 평일 20,000원)","조명료는 따로(금액은 문의)"],"surface":"인조잔디 (정규 100×64m 이상)","lat":37.434,"lng":127.137,"link":"https://spo.isdc.co.kr/rentalCharge.do","link_label":"성남도시개발공사","checked":"2026-12-11"},{"id":"gg-suwon-yeonam","name":"연암배수지체육시설 풋살장","kind":"풋살장","sido":"경기","districts":["수원시"],"fee_level":"cheap","price":"2시간 25,000원","fee_text":"2시간 평일 주간 25,000원 · 평일 야간 30,000원 · 주말·공휴일 주간 35,000원 · 야간 40,000원","booking":"경기공유서비스에서 온라인 예약(수원시 통합예약의 '예약신청'으로 연결)","rules":["신분증 지참","하루 1시설 1회","06:00~21:00"],"lat":37.289,"lng":127.047,"link":"https://www.suwon.go.kr/web/reserv/faci/sportsview.do?seqNo=695","link_label":"수원시 통합예약","checked":"2026-12-11"},{"id":"gg-suwon-seoho","name":"서호꽃뫼공원 풋살장","kind":"풋살장","sido":"경기","districts":["수원시"],"fee_level":"cheap","price":"2시간 25,000원","fee_text":"2시간 평일 주간 25,000원 · 평일 야간 30,000원 · 주말·공휴일 주간 35,000원 · 야간 40,000원","booking":"경기공유서비스에서 온라인 예약","rules":["둘째·넷째 일요일과 공휴일 휴관","쓰레기는 직접 수거","신분증 지참"],"lat":37.286,"lng":126.989,"link":"https://www.suwon.go.kr/web/reserv/faci/view.do?seqNo=927","link_label":"수원시 통합예약","checked":"2026-12-11"},{"id":"ic-grandpark-futsal","name":"인천대공원 풋살장","kind":"풋살장","sido":"인천","districts":["남동구"],"fee_level":"cheap","price":"2시간 15,000원","fee_text":"2시간 평일 15,000원 · 토·휴일 25,000원 (야간 조명료 평일 7,500원 · 토·휴일 12,500원 따로)","booking":"인천시설공단 홈페이지에서 온라인 예약신청 → 승인 후 이용. 예약 열리는 날은 예약 페이지에서 확인","rules":["1회 2시간(준비·청소 포함)","경기 목적 외 이용 불가","12~2월은 08~16시만 운영"],"lat":37.452,"lng":126.751,"link":"https://www.insiseol.or.kr/park/incheongrand/facility/guide.jsp","link_label":"인천시설공단","checked":"2026-12-11"},{"id":"ic-buyeong-soccer","name":"부영공원 축구장 A","kind":"축구장","sido":"인천","districts":["부평구"],"fee_level":"free","price":"0원 · 2시간 단위","fee_text":"운동장 이용료 무료 (2시간 단위, 06~20시)","booking":"부평구청 홈페이지에서 인터넷 접수. 문의 032-509-6447","opens":"전달 마지막 주 월요일 09:00","rules":["회원 11명 이상 동호회·단체만 예약 가능","단체별 주말·공휴일 월 2회, 1회 최대 4시간","당일 예약 불가 · 양도 금지"],"lat":37.51,"lng":126.705,"link":"https://www.icbp.go.kr/reservation/facilities/field/byA/guide.jsp","link_label":"부평구청","checked":"2026-12-11"},{"id":"ic-seoun-futsal","name":"서운근린공원 풋살장","kind":"풋살장","sido":"인천","districts":["계양구"],"fee_level":"cheap","price":"1회 15,000원","fee_text":"1회(2시간 타임) 평일 15,000원 · 주말·공휴일 25,000원","booking":"계양구시설관리공단 운동장예약(playground.gysiseol.or.kr)에서 신청 → 납부 → 승인","opens":"매월 25일 09:00에 다음 달 예약","rules":["계양구시설관리공단에 등록한 축구 동호회만(10명 이상, 절반 이상 계양구민)","모두 만 19세 미만이면 50% 감면(미리 서류 신청)","취소는 24시간 전까지 90% 환불"],"surface":"40×22m 인조잔디","lat":37.529,"lng":126.726,"link":"https://www.gyeyang.go.kr/open_content/reservation/sub/schoolyard.jsp","link_label":"계양구청","checked":"2026-12-11"},{"id":"ic-geoyeomok-futsal","name":"거여목체육공원 풋살장","kind":"풋살장","sido":"인천","districts":["계양구"],"fee_level":"cheap","price":"1회 15,000원","fee_text":"1회(2시간 타임) 평일 15,000원 · 주말·공휴일 25,000원","booking":"계양구시설관리공단 운동장예약(playground.gysiseol.or.kr)에서 신청 → 납부 → 승인","opens":"매월 25일 09:00에 다음 달 예약","rules":["계양구시설관리공단에 등록한 축구 동호회만(10명 이상, 절반 이상 계양구민)","모두 만 19세 미만이면 50% 감면(미리 서류 신청)","취소는 24시간 전까지 90% 환불"],"surface":"52×30m 인조잔디","link":"https://www.gyeyang.go.kr/open_content/reservation/sub/schoolyard.jsp","link_label":"계양구청","checked":"2026-12-11"},{"id":"bs-samnak-soccer","name":"삼락생태공원 축구장","kind":"축구장","sido":"부산","districts":["사상구"],"fee_level":"cheap","price":"3시간 20,000원","fee_text":"겨울철(10~3월) 3시간 평일 20,000원 · 주말 30,000원 (조명료 따로)","booking":"부산 통합예약에서 온라인 예약·결제","opens":"이용일 60일 전 ~ 1일 전","rules":["하루 3타임(08~11·11~14·14~17시)","3일 전까지 취소하면 전액 환불, 당일 취소 불가","흡연·음주·취사 금지"],"lat":35.171,"lng":128.972,"link":"https://reserve.busan.go.kr/rent/view?progrmSn=184&resveGroupSn=55","link_label":"부산광역시 통합예약","checked":"2026-12-11"},{"id":"bs-gudeok-futsal","name":"구덕운동장 풋살장","kind":"풋살장","sido":"부산","districts":["서구"],"fee_level":"pricey","price":"평일 주간 40,000원","fee_text":"평일 주간 40,000원 · 주말·공휴일·야간 60,000원 (06~08시 무료)","booking":"구덕운동장 문의 051-602-2211, 부산 통합예약","rules":["1회 이용 시간은 예약할 때 확인","야간 조명료 없음"],"surface":"인조잔디 2면","lat":35.1135,"lng":129.0155,"link":"https://www.busan.go.kr/stadium/gdfoot","link_label":"부산광역시 체육시설관리사업소","checked":"2026-12-11"},{"id":"bs-arboretum-futsal","name":"해운대수목원 풋살장","kind":"풋살장","sido":"부산","districts":["해운대구"],"fee_level":"pricey","price":"2시간 40,000원","fee_text":"1면 2시간 평일 40,000원 · 주말·공휴일 60,000원 (조명 1시간 10,000원 별도)","booking":"부산 통합예약 온라인. 당일은 전화 051-888-7156","opens":"이용일 14일 전 ~ 1일 전","rules":["반려동물 입장 금지","3일 전 취소 전액 환불","비 오면 사용료 반환 가능"],"surface":"인조잔디 2면","lat":35.2245,"lng":129.129,"link":"https://www.busan.go.kr/green/gchwd0400","link_label":"부산광역시 해운대수목원","checked":"2026-12-11"},{"id":"dg-otgol","name":"옻골축구장 (평일은 풋살장)","kind":"다목적구장","sido":"대구","districts":["북구"],"fee_level":"pricey","price":"1시간 60,000원","fee_text":"1시간 평일 조기·주간 60,000원 · 야간 80,000원 / 토·공휴일 주간 80,000원 · 야간 100,000원","booking":"북구 통합예약에서 인터넷으로만 예약, 3일 안에 납부","opens":"신청일 기준 4일 뒤 ~ 30일 뒤","rules":["평일은 풋살장, 토·공휴일은 축구장으로 운영","신청자 기준 주 2회 이하","당일 취소 환불 없음"],"lat":35.93,"lng":128.6,"link":"https://www.buk.daegu.kr/reserve/index.do?menu_id=00002621","link_label":"대구 북구 통합예약","checked":"2026-12-11"},{"id":"us-ganjeolgot-futsal","name":"간절곶풋살구장 (간절곶스포츠파크)","kind":"풋살장","sido":"울산","districts":["울주군"],"fee_level":"cheap","price":"2시간 20,000원","fee_text":"기본 2시간 평일 20,000원 · 토·일·공휴일 30,000원","booking":"울주군 공공시설예약서비스에서 인터넷 예약","opens":"일반팀 이용 1~10일 전","rules":["풋살화 등 전용 신발","3일 전까지 취소하면 전액 환불"],"lat":35.362,"lng":129.347,"link":"https://crs.uljusiseol.or.kr/sports_facilities/facility_view?ITEM_TYPE=I&selItemKind=&mem_id=B0000151&item_id=T0000004","link_label":"울주군시설관리공단","checked":"2026-12-11"},{"id":"us-hwarang-soccer","name":"화랑인조구장 (화랑체육공원)","kind":"축구장","sido":"울산","districts":["울주군"],"fee_level":"pricey","price":"2시간 45,000원","fee_text":"2시간 평일 45,000원 · 주말·공휴일 54,000원 (조명 1시간 25,000원)","booking":"울주군 공공시설예약서비스에서 인터넷 예약","opens":"일반팀 이용 1~10일 전","rules":["축구·야구 겸용 인조잔디, 전용 신발","3일 전까지 취소하면 전액 환불"],"surface":"인조잔디","link":"https://crs.uljusiseol.or.kr/sports_facilities/facility_view?ITEM_TYPE=I&selItemKind=&mem_id=B0000155&item_id=T0000059","link_label":"울주군시설관리공단","checked":"2026-12-11"},{"id":"gb-dongnak-futsal","name":"경북도청 동락관 풋살구장","kind":"풋살장","sido":"경북","districts":["안동시"],"fee_level":"cheap","price":"2시간 10,000원","fee_text":"1면 2시간 주간 10,000원 · 야간 15,000원 (주말·공휴일 20% 가산)","booking":"공유누리에서 신청 → 고지서 납부로 확정","opens":"사용일 10~30일 전 (당일 예약 불가)","rules":["신청 뒤 변경·취소하면 환불 불가","문의 054-880-8882"],"lat":36.576,"lng":128.505,"link":"https://www.gb.go.kr/dongrak/page/15158/12207.do","link_label":"경상북도 동락관","checked":"2026-12-11"},{"id":"gb-gumi-futsal","name":"구미 낙동강체육공원 풋살장","kind":"풋살장","sido":"경북","districts":["구미시"],"fee_level":"cheap","price":"평일 10,000원","fee_text":"평일 10,000원 · 토·일·공휴일 15,000원 (운영 06~18시)","booking":"구미시 통합예약에서 온라인 예약·결제","opens":"이용 시간 전까지 (당일 예약 가능)","rules":["예약 대상은 구미시민(성인), 정원 12명","1회 이용 시간은 예약할 때 확인","3일 전 취소 전액 환불"],"lat":36.13,"lng":128.39,"link":"https://www.gumi.go.kr/reservation/www/selectTnAlsfcListU.do?sc1=FOOTSAL&sc10=ND&key=64","link_label":"구미시 통합예약","checked":"2026-12-11"},{"id":"gb-hwangseong-soccer","name":"경주 황성공원 축구공원 인조구장","kind":"축구장","sido":"경북","districts":["경주시"],"fee_level":"pricey","price":"2시간 50,000원","fee_text":"축구경기 2시간 평일 주간 50,000원 · 주말·공휴일 80,000원 (야간 100,000원·130,000원, 야간 조명 40,000원 별도)","booking":"경주시 통합예약 시설대관(황성공원), 문의 054-750-8554","rules":["축구화 착용","2시간 넘으면 20% 추가"],"surface":"인조잔디","lat":35.857,"lng":129.213,"link":"https://www.gyeongju.go.kr/reserve/rental_facilities/view.jsp?mem_id=B0000002","link_label":"경주시 통합예약","checked":"2026-12-11"},{"id":"gn-yulha-futsal","name":"율하풋살구장 (율하체육공원)","kind":"풋살장","sido":"경남","districts":["김해시"],"fee_level":"free","price":"0원","fee_text":"무료 (주간·야간, 평일·주말 모두 · 09~22시)","booking":"김해시 공공예약포털에서 온라인만 (전화 불가)","opens":"팀은 전달 마지막 화요일 10:00, 개인은 전달 마지막 목요일 10:00","rules":["하루 3타임, 한 달 2회까지(주말은 1회)","못 가면 2일 전까지 취소","당일 예약 불가"],"lat":35.171,"lng":128.817,"link":"https://www.gimhae.go.kr/yes/05561/05631/05684.web?amode=view&lsno=5234&1=1&fcd=S004","link_label":"김해시 공공예약포털","checked":"2026-12-11","caution":"안내 페이지가 2024년 3월 예약 기준이에요. 예약 전에 김해시 공공예약포털에서 다시 확인해 주세요."},{"id":"gn-pungho-futsal","name":"풍호풋살장","kind":"풋살장","sido":"경남","districts":["창원시"],"fee_level":"free","price":"0원 · 2시간 단위","fee_text":"무료, 2시간 단위 (08:00~22:00)","booking":"창원시 통합예약 온라인, 실명 인증 후 자동 승인","opens":"이용일 14일 전 09:00 ~ 전날 23:59","rules":["팀 단위 예약, 시간대별 최소 10명","사용자 절반 이상이 창원시민이어야 해요","팀당 하루 1회·주 2회, 무단 불참하면 1개월 이용 제한"],"lat":35.145,"lng":128.705,"link":"https://www.changwon.go.kr/booking/10032/10083/10101.web?amode=view&expId=EX000050&fcd=T118","link_label":"창원시 통합예약","checked":"2026-12-11"},{"id":"gn-yeojwa-futsal","name":"진해여좌국민체육센터 풋살장","kind":"풋살장","sido":"경남","districts":["창원시"],"fee_level":"cheap","price":"2시간 20,000원","fee_text":"2시간 평일 08~18시 20,000원 · 18~22시 40,000원 (주말·공휴일 50% 가산)","booking":"온라인 신청 → 담당자 승인(1~3일) → 온라인 결제","opens":"매주 일~목 16:00까지 다음 주분 신청","rules":["팀당 하루 1회, 주 2회","당일 신청 불가"],"lat":35.153,"lng":128.661,"link":"https://www.cwsisul.or.kr/_jinhaeyeojwa/_sub02/sub02_10.html","link_label":"창원시설공단","checked":"2026-12-11"},{"id":"gn-modeok-futsal","name":"모덕체육공원 풋살장","kind":"풋살장","sido":"경남","districts":["진주시"],"fee_level":"pricey","price":"2시간 40,000원","fee_text":"1시간 평일 20,000원 · 휴일 30,000원 (야간 20% 가산)","booking":"진주시 통합예약 온라인","opens":"매월 15일 낮 12시부터 다음 달 예약","rules":["한 사람 하루 최대 3시간","결제 안 하면 1일 안에 자동 취소"],"lat":35.177,"lng":128.125,"link":"https://www.jinju.go.kr/yeyak/08871/08883/09153.web","link_label":"진주시 통합예약","checked":"2026-12-11","caution":"안내 페이지가 2021년 기준으로 보여요. 요금은 예약할 때 다시 확인해 주세요."},{"id":"dj-deogam-futsal","name":"덕암축구센터 풋살장","kind":"풋살장","sido":"대전","districts":["대덕구"],"fee_level":"pricey","price":"2시간 40,000원","fee_text":"1면 1시간 주간 20,000원 · 야간 30,000원 (토·공휴일도 같음)","booking":"전화 문의 042-824-2002 (온라인 예약 안내 없음)","rules":["1면·1시간 기준 요금"],"surface":"풋살장 3면","lat":36.44,"lng":127.426,"link":"https://www.daejeon.go.kr/drh/DrhContentsHtmlView.do?menuSeq=4797","link_label":"대전광역시 체육시설 안내","checked":"2026-12-11"},{"id":"dj-jisu-futsal","name":"지수생활체육공원 풋살장","kind":"풋살장","sido":"대전","districts":["대덕구"],"fee_level":"pricey","price":"2시간 40,000원","fee_text":"1면 1시간 20,000원","booking":"대전시설관리공단 042-724-3590 문의","rules":["1면·1시간 기준 요금"],"surface":"4면 · 1면 20×40m","lat":36.435,"lng":127.412,"link":"https://www.daejeon.go.kr/drh/DrhContentsHtmlView.do?menuSeq=4800","link_label":"대전광역시 체육시설 안내","checked":"2026-12-11"},{"id":"dj-anyeong-soccer","name":"안영생활체육시설단지 축구장","kind":"축구장","sido":"대전","districts":["중구"],"fee_level":"pricey","price":"3시간 100,000원","fee_text":"1회 3시간 평일 100,000원 · 주말·공휴일 150,000원 (체육회 산하단체 주관 경기는 50,000원·75,000원)","booking":"대전시설관리공단 042-724-3450 문의","rules":["3시간 단위 요금","동호인 경기는 일반 요금"],"surface":"축구장 5면","lat":36.287,"lng":127.375,"link":"https://www.daejeon.go.kr/drh/DrhContentsHtmlView.do?menuSeq=7201","link_label":"대전광역시 체육시설 안내","checked":"2026-12-11"},{"id":"sj-haemil-futsal","name":"해밀한빛체육공원 풋살장","kind":"풋살장","sido":"세종","districts":["세종시"],"fee_level":"cheap","price":"2시간 15,000원","fee_text":"풋살경기장 2시간 15,000원 (평일 10~16시 야외 체육시설 30% 감면)","booking":"세종시 통합예약시스템에서 예약(자동 확정)","opens":"일반회원은 7일 뒤까지, 세종시민 인증회원은 20일 뒤까지 날짜를 예약","rules":["세종시 공통 요금표(체육 행사 2시간 15,000원) 기준","야외 조명은 따로(시간당 이용료의 30%)","부정 예약이 적발되면 12개월 이용 정지"],"lat":36.527,"lng":127.268,"link":"https://onestop.sejong.go.kr/Usr/resve/instList.do?fcltClCode=FC_FUTSAL","link_label":"세종시 통합예약시스템","checked":"2026-12-11"},{"id":"sj-geumgang-futsal","name":"금강 스포츠공원 풋살장","kind":"풋살장","sido":"세종","districts":["세종시"],"fee_level":"cheap","price":"2시간 15,000원","fee_text":"풋살경기장 2시간 15,000원 (평일 10~16시 야외 체육시설 30% 감면)","booking":"세종시 통합예약시스템에서 예약(자동 확정)","opens":"일반회원은 7일 뒤까지, 세종시민 인증회원은 20일 뒤까지 날짜를 예약","rules":["세종시 공통 요금표(체육 행사 2시간 15,000원) 기준","야외 조명은 따로(시간당 이용료의 30%)","부정 예약이 적발되면 12개월 이용 정지"],"surface":"풋살 코트 2면","lat":36.47,"lng":127.27,"link":"https://onestop.sejong.go.kr/Usr/resve/instList.do?fcltClCode=FC_FUTSAL","link_label":"세종시 통합예약시스템","checked":"2026-12-11"},{"id":"sj-central-futsal","name":"세종중앙공원 풋살장","kind":"풋살장","sido":"세종","districts":["세종시"],"fee_level":"cheap","price":"2시간 15,000원","fee_text":"풋살경기장 2시간 15,000원 (평일 10~16시 야외 체육시설 30% 감면)","booking":"세종시 통합예약시스템에서 예약(자동 확정)","opens":"일반회원은 7일 뒤까지, 세종시민 인증회원은 20일 뒤까지 날짜를 예약","rules":["세종시 공통 요금표(체육 행사 2시간 15,000원) 기준","야외 조명은 따로(시간당 이용료의 30%)","부정 예약이 적발되면 12개월 이용 정지"],"lat":36.497,"lng":127.283,"link":"https://onestop.sejong.go.kr/Usr/resve/instList.do?fcltClCode=FC_FUTSAL","link_label":"세종시 통합예약시스템","checked":"2026-12-11"},{"id":"cb-theme-soccer","name":"청주시 환경관리본부 테마공원 축구장","kind":"축구장","sido":"충북","districts":["청주시"],"fee_level":"free","price":"0원","fee_text":"이용료 무료. 토·일·공휴일 09~12시, 14~17시","booking":"청주시 환경관리본부 홈페이지에서 인터넷 신청","rules":["청주시민 대상","토·일·공휴일만 이용"],"link":"https://www.cheongju.go.kr/environment/contents.do?key=626","link_label":"청주시 환경관리본부","checked":"2026-12-11"},{"id":"cb-yongjeong-futsal","name":"용정축구공원 풋살장","kind":"풋살장","sido":"충북","districts":["청주시"],"fee_level":"cheap","price":"2시간 20,000원","fee_text":"1면 1시간 평일 주간 10,000원 · 공휴일 주간 15,000원 (야간 15,000원·20,000원)","booking":"청주시 시설예약(안내 페이지의 '예약페이지 바로가기')에서 신청. 문의 청주시축구협회 043-270-8568","rules":["1면·1시간 단위","요즘은 06:30~18:30 운영(야간 없음)","예약 열리는 날은 예약 사이트 공지에서 확인"],"lat":36.619,"lng":127.528,"link":"https://www.cheongju.go.kr/www/contents.do?key=22811","link_label":"청주시 체육시설 안내","checked":"2026-12-11"},{"id":"cb-yongjeong-soccer","name":"용정축구공원 축구장","kind":"축구장","sido":"충북","districts":["청주시"],"fee_level":"cheap","price":"2시간 20,000원","fee_text":"1면 2시간 평일 주간 20,000원 · 공휴일 주간 40,000원 (야간 40,000원·60,000원)","booking":"청주시 시설예약(안내 페이지의 '예약페이지 바로가기')에서 신청. 문의 청주시축구협회 043-270-8568","rules":["1면·2시간 단위","요즘은 06:30~18:30 운영(야간 없음)","예약 열리는 날은 예약 사이트 공지에서 확인"],"lat":36.621,"lng":127.531,"link":"https://www.cheongju.go.kr/www/contents.do?key=22811","link_label":"청주시 체육시설 안내","checked":"2026-12-11"},{"id":"cb-heungdeok-soccer","name":"흥덕축구공원 축구장","kind":"축구장","sido":"충북","districts":["청주시"],"fee_level":"cheap","price":"2시간 20,000원","fee_text":"축구 1면 2시간 평일 주간 20,000원 · 공휴일 주간 40,000원 (풋살 1시간 10,000원)","booking":"청주시 시설예약(안내 페이지의 '예약페이지 바로가기')에서 신청. 문의 청주시축구협회 043-270-7360","rules":["요즘은 토·일 06:30~18:30 위주 운영","풋살로 쓰면 1시간 10,000원(같은 구장)","예약 열리는 날은 예약 사이트 공지에서 확인"],"lat":36.656,"lng":127.425,"link":"https://www.cheongju.go.kr/www/contents.do?key=22811","link_label":"청주시 체육시설 안내","checked":"2026-12-11"},{"id":"cn-sapgyoho-futsal","name":"삽교호 생활체육공원 풋살장","kind":"풋살장","sido":"충남","districts":["당진시"],"fee_level":"free","price":"0원 · 기본 2시간","fee_text":"무료 (사전예약제), 기본 2시간 · 09:00~21:00","booking":"당진시 통합예약시스템 온라인 예약. 문의 041-360-1355(삽교호관리소)","opens":"이용일 7일 뒤 ~ 30일 뒤 날짜를 예약","rules":["당일 예약 불가(7~30일 뒤 날짜만)","금연·금주"],"lat":36.893,"lng":126.82,"link":"https://www.dangjin.go.kr/fmres/rent/info/?centerId=DJ0175&facilityId=F0180","link_label":"당진시 통합예약시스템","checked":"2026-12-11","caution":"같은 안내에 요금이 '무료'와 '협의'로 함께 적혀 있어요. 가기 전에 전화(041-360-1355)로 확인해 주세요."},{"id":"cn-seongmun-futsal","name":"석문국가산업단지 솔숲공원 풋살장","kind":"풋살장","sido":"충남","districts":["당진시"],"fee_level":"free","price":"0원 · 선착순","fee_text":"이용요금 없이 선착순 운영 (기본 2시간 · 09:00~21:00)","booking":"예약 없이 현장 선착순","rules":["예약 불가, 먼저 온 순서","금연·금주"],"lat":37.0,"lng":126.6,"link":"https://www.dangjin.go.kr/fmres/rent/info/?centerId=DJ0169&facilityId=F0345","link_label":"당진시 통합예약시스템","checked":"2026-12-11","caution":"안내 문구가 '이용요금 없이 선착순으로 운영될 예정'이고 요금란은 '협의'예요. 가기 전에 전화(041-350-3622)로 확인해 주세요."},{"id":"cn-kfp-futsal","name":"코리아풋볼파크 생활체육시설 풋살장","kind":"풋살장","sido":"충남","districts":["천안시"],"fee_level":"cheap","price":"평일 주간 20,000원","fee_text":"평일 주간 20,000원 · 주말 주간 30,000원 (조기 10,000원·15,000원, 야간 30,000원·45,000원)","booking":"천안시 통합예약시스템에서 예약. 문의 041-521-5766","rules":["1회 이용 시간은 예약할 때 확인","주간 08~19시(12~2월은 18시까지)","야간은 조명 사용료(기본 10,000원+전기요금) 따로"],"surface":"풋살장 4면","lat":36.928,"lng":127.205,"link":"https://www.cheonan.go.kr/fbpark/sub03_02.do","link_label":"천안시 코리아풋볼파크","checked":"2026-12-11"},{"id":"gw-hoengseong-futsal","name":"횡성군 생활체육공원 풋살장","kind":"풋살장","sido":"강원","districts":["횡성군"],"fee_level":"free","price":"0원 (체육경기)","fee_text":"체육경기 목적 사용료 무료 (다른 목적 요금은 표에 없음)","booking":"횡성군 체육육성팀 033-340-5961 문의","rules":["예약 방법은 전화로 확인"],"link":"https://www.hsg.go.kr/www/contents.do?key=1356","link_label":"횡성군 체육시설 안내","checked":"2026-12-11"},{"id":"gj-jinwol-futsal","name":"진월복합운동장 풋살장","kind":"풋살장","sido":"광주","districts":["남구"],"fee_level":"cheap","price":"2시간 20,000원","fee_text":"1시간 평일 10,000원 · 토·공휴일 15,000원 (주간)","booking":"남구 체육시설예약 시스템에 로그인 후 '예약신청'","rules":["18~19시·21~22시는 시민 무료 개방 시간","야간(19~21시)은 주간 요금의 50% 가산","예약은 로그인 필요, 문의 062-655-4674"],"lat":35.11,"lng":126.899,"link":"https://www.namgu.gwangju.kr/sports/menu.es?mid=a10104000000","link_label":"광주 남구 체육시설예약","checked":"2026-12-11"},{"id":"gj-boramae-soccer","name":"보라매축구공원","kind":"축구장","sido":"광주","districts":["광산구"],"fee_level":"pricey","price":"4시간 50,000원부터","fee_text":"1회 4시간 체육행사 50,000원 · 비영리행사 100,000원","booking":"광주광역시체육회 시설예약 페이지에서 예약. 문의 062-361-6941","rules":["09~13시, 14~18시 하루 2회","전용 사용료는 따로 문의"],"surface":"인조잔디 축구장 4면","lat":35.1745,"lng":126.777,"link":"https://www.gwangjusportsinfo.org/space/space_view/18","link_label":"광주광역시체육회","checked":"2026-12-11"},{"id":"jb-saengmal-futsal","name":"생말체육공원 풋살장","kind":"풋살장","sido":"전북","districts":["군산시"],"fee_level":"free","price":"0원 · 선착순","fee_text":"무료, 선착순 개방 (예약 불필요)","booking":"예약 없이 선착순. 문의 군산시 체육진흥과 063-454-5572","rules":["가기 전 전화 확인 권장","운영 시간은 문의"],"surface":"인조잔디 1면","lat":35.966,"lng":126.682,"link":"https://www.eshare.go.kr/UserPortal/Upv/UprResrcFacl/index.do?rsrc_no=FK14J3713520","link_label":"공유누리","checked":"2026-12-11"},{"id":"jb-soryong-futsal","name":"소룡체육공원 풋살장","kind":"풋살장","sido":"전북","districts":["군산시"],"fee_level":"free","price":"0원","fee_text":"이용료 무료","booking":"군산시 체육진흥과 063-454-5572 문의","rules":["예약 방법은 전화로 확인"],"surface":"인조잔디 2면","lat":35.972,"lng":126.65,"link":"https://www.gunsan.go.kr/main/m2567","link_label":"군산시 체육시설 안내","checked":"2026-12-11"},{"id":"jn-palma-soccer","name":"순천 팔마종합운동장 보조경기장","kind":"축구장","sido":"전남","districts":["순천시"],"fee_level":"pricey","price":"3시간 60,000원","fee_text":"3시간 주간 평일 60,000원 · 토·공휴일 80,000원 (체육행사 기준)","booking":"순천바로예약에서 예약 → 관리자 승인 → 결제","opens":"사용일 30일 전 09:00 ~ 3일 전","rules":["승인 뒤 3일 안에 결제, 안 하면 자동 취소","축구화 착용"],"surface":"인조잔디 1면","lat":34.94,"lng":127.52,"link":"https://www.suncheon.go.kr/yeyak/training/intro/0003/","link_label":"순천바로예약","checked":"2026-12-11"},{"id":"jn-mokpo-futsal","name":"목포국제축구센터 풋살구장","kind":"풋살장","sido":"전남","districts":["목포시"],"fee_level":"cheap","price":"기본 25,000원","fee_text":"기본요금 25,000원 (이용 시간은 예약할 때 확인)","booking":"공유누리 간편예약 신청 → 승인, 또는 전화 061-274-0171","rules":["7일 전까지 취소하면 전액 환불","재단법인이 운영하는 시설"],"lat":34.835,"lng":126.41,"link":"https://www.eshare.go.kr/UserPortal/Upv/UprResrcGym/index.do?rsrc_no=FL02M2319789","link_label":"공유누리","checked":"2026-12-11"},{"id":"jj-nohyeong-soccer","name":"노형미리내공원 축구장","kind":"축구장","sido":"제주","districts":["제주시"],"fee_level":"cheap","price":"2시간 22,000원","fee_text":"주간 2시간 22,000원 (제주도체육회 가입 회원 4,400원)","booking":"psf.kr 가입 → 예약 → 승인 → 결제 (선착순, 예약 신청은 평일 09~16시)","opens":"매주 월요일 09:00에 다음 주 일정이 열려요","rules":["한 사람 하루 1회, 2시간","당일 예약 불가 · 예약 양도 금지","만 14세 미만은 가입 불가(보호자가 예약)"],"lat":33.467,"lng":126.447,"link":"https://psf.kr/reservation/fee.htm","link_label":"제주 공공체육시설 예약","checked":"2026-12-11"},{"id":"jj-life-soccer","name":"제주생활체육공원 축구장","kind":"축구장","sido":"제주","districts":["제주시"],"fee_level":"cheap","price":"2시간 22,000원","fee_text":"주간 2시간 22,000원 (제주도체육회 가입 회원 4,400원)","booking":"psf.kr 가입 → 예약 → 승인 → 결제 (선착순, 예약 신청은 평일 09~16시)","opens":"매주 월요일 09:00에 다음 주 일정이 열려요","rules":["한 사람 하루 1회, 2시간","당일 예약 불가 · 예약 양도 금지","만 14세 미만은 가입 불가(보호자가 예약)"],"lat":33.487,"lng":126.635,"link":"https://psf.kr/reservation/fee.htm","link_label":"제주 공공체육시설 예약","checked":"2026-12-11"},{"id":"jj-iho-soccer","name":"이호운동장","kind":"축구장","sido":"제주","districts":["제주시"],"fee_level":"cheap","price":"2시간 22,000원","fee_text":"주간 2시간 22,000원 (제주도체육회 가입 회원 4,400원)","booking":"psf.kr 가입 → 예약 → 승인 → 결제 (선착순, 예약 신청은 평일 09~16시)","opens":"매주 월요일 09:00에 다음 주 일정이 열려요","rules":["한 사람 하루 1회, 2시간","당일 예약 불가 · 예약 양도 금지","만 14세 미만은 가입 불가(보호자가 예약)"],"lat":33.4985,"lng":126.458,"link":"https://psf.kr/reservation/fee.htm","link_label":"제주 공공체육시설 예약","checked":"2026-12-11"},{"id":"jj-dongbok-soccer","name":"동복리체육센터 축구장","kind":"축구장","sido":"제주","districts":["제주시"],"fee_level":"cheap","price":"2시간 22,000원","fee_text":"주간 2시간 22,000원 (제주도체육회 가입 회원 4,400원)","booking":"psf.kr 가입 → 예약 → 승인 → 결제 (선착순, 예약 신청은 평일 09~16시)","opens":"매주 월요일 09:00에 다음 주 일정이 열려요","rules":["한 사람 하루 1회, 2시간","당일 예약 불가 · 예약 양도 금지","만 14세 미만은 가입 불가(보호자가 예약)"],"lat":33.549,"lng":126.713,"link":"https://psf.kr/reservation/fee.htm","link_label":"제주 공공체육시설 예약","checked":"2026-12-11"}],"portals":[{"sido":"전국","name":"공유누리 (행정안전부)","url":"https://www.eshare.go.kr","how":"전국 공공시설 개방 서비스. 지역과 '풋살장·축구장'으로 찾아요. 예약 없이 쓰는 무료 개방 시설도 나와요"},{"sido":"서울","name":"서울시 공공서비스예약","url":"https://yeyak.seoul.go.kr/web/main.do","how":"체육시설 → 축구장·풋살장·다목적경기장에서 공원 이름으로 검색"},{"sido":"서울","name":"서울시교육청 학교시설 예약","url":"https://crs.sen.go.kr/","how":"구와 운동장 종류로 개방 학교를 찾아요"},{"sido":"경기","name":"수원시 통합예약","url":"https://www.suwon.go.kr/web/reserv/index.do","how":"시설 페이지의 '예약신청'을 누르면 경기공유서비스로 연결돼요. 풋살장은 대부분 2시간 단위"},{"sido":"경기","name":"용인특례시 공공체육시설 통합예약","url":"https://publicsports.yongin.go.kr/","how":"온라인 선착순. 매월 16일 구민, 17일 시민, 18일부터 누구나. 무료 풋살장은 월 횟수 제한"},{"sido":"경기","name":"성남시 통합예약 (공원 풋살장)","url":"https://www.seongnam.go.kr/apply/sports","how":"위례·시청·모란·황새울·화랑공원 풋살장 신청. 단체 대상, 문의 1577-3100"},{"sido":"경기","name":"성남도시개발공사 공공시설예약","url":"https://res.isdc.co.kr/","how":"성남종합운동장 인조잔디구장·풋살구장 신청·결제"},{"sido":"경기","name":"화성시 통합예약시스템","url":"https://yeyak.hscity.go.kr/stadiumList.do","how":"가입·거주지 인증 후 날짜 선택. 목록에 무료·유료가 표시돼요"},{"sido":"경기","name":"고양시 공공체육시설 안내","url":"https://www.goyang.go.kr/www/www03/www03_11/www03_11_7.jsp","how":"구별 축구장·풋살장 목록과 시설별 예약 사이트 링크"},{"sido":"인천","name":"인천시설공단 대관예약","url":"https://www.insiseol.or.kr/park/incheongrand/rental/info.jsp","how":"인천대공원 등 온라인 예약만 가능. 풋살장은 전달 1일 10:00부터"},{"sido":"인천","name":"계양구시설관리공단 운동장예약","url":"https://playground.gysiseol.or.kr","how":"매월 25일 09:00에 다음 달 예약. 가입한 축구 동호회 대상"},{"sido":"부산","name":"부산광역시 통합예약","url":"https://reserve.busan.go.kr/rent/list.do","how":"체육시설을 온라인으로 예약(회원가입 필요). 시설마다 신청 기간이 달라요"},{"sido":"대구","name":"대구 북구 통합예약","url":"https://www.buk.daegu.kr/reserve/index.do?menu_id=00002621","how":"북구 축구·풋살장을 인터넷으로만 예약. 4~30일 전 접수"},{"sido":"광주","name":"광주광역시체육회 체육시설 예약","url":"https://www.gwangjusportsinfo.org","how":"시설 페이지의 '예약하기'로 신청"},{"sido":"광주","name":"광주 남구 체육시설예약","url":"https://www.namgu.gwangju.kr/sports/","how":"로그인 후 '예약신청'에서 예약"},{"sido":"대전","name":"대전광역시 체육시설 안내","url":"https://www.daejeon.go.kr/drh/DrhContentsHtmlView.do?menuSeq=4800","how":"시설관리공단 운영 구장 안내. 예약은 전화로 문의(042-724-3590)"},{"sido":"울산","name":"울산 공공시설예약서비스","url":"https://yes.ulsan.go.kr/item","how":"체육시설 → 축구/풋살로 찾아 시설별 예약 사이트로 이동"},{"sido":"울산","name":"울주군 공공시설예약서비스","url":"https://crs.uljusiseol.or.kr/sports_facilities/list?ITEM_TYPE=I&mem_id=B0000151","how":"간절곶·화랑 등 울주군 축구장·풋살구장 인터넷 예약"},{"sido":"세종","name":"세종시 통합예약시스템","url":"https://onestop.sejong.go.kr/","how":"풋살장·축구장을 골라 예약(자동 확정). 시설별 주 1회까지"},{"sido":"충북","name":"청주시 시설예약","url":"https://ticket.cheongju.go.kr/","how":"축구장·풋살장을 달마다 선착순 접수. 전달 중순에 열려요(공지 확인)"},{"sido":"충남","name":"천안시 통합예약시스템","url":"https://www.cheonan.go.kr/yeyak.do","how":"코리아풋볼파크 등 시 체육시설 예약"},{"sido":"충남","name":"당진시 통합예약시스템","url":"https://www.dangjin.go.kr/fmres/","how":"시설 상세에서 예약 방식 확인. 일부는 예약 없이 선착순"},{"sido":"전북","name":"전주시설공단 체육시설 통합예약","url":"https://www.jjss.or.kr","how":"종목별 예약에서 축구·풋살을 골라 신청"},{"sido":"전남","name":"순천바로예약","url":"https://www.suncheon.go.kr/yeyak/","how":"가입·실명 인증 → 예약 → 관리자 승인 → 3일 안에 결제"},{"sido":"경북","name":"구미시 통합예약","url":"https://www.gumi.go.kr/reservation/www/selectTnAlsfcListU.do?sc1=FOOTSAL&sc10=ND&key=64","how":"체육시설 예약 → 풋살장에서 온라인 예약·결제"},{"sido":"경북","name":"경주시 통합예약","url":"https://www.gyeongju.go.kr/reserve/rental_facilities/view.jsp?mem_id=B0000002","how":"시설대관에서 황성공원을 골라 예약"},{"sido":"경남","name":"창원시 통합예약","url":"https://www.changwon.go.kr/booking/10032/10083/10101.web","how":"공공 풋살장은 사전예약제. 실명 인증 후 날짜·시간 선택"},{"sido":"경남","name":"김해시 공공예약포털","url":"https://www.gimhae.go.kr/yes/main.web","how":"율하풋살구장 등 인터넷으로만 예약(전화 불가)"},{"sido":"경남","name":"진주시 통합예약시스템","url":"https://www.jinju.go.kr/yeyak/main.web","how":"매월 15일부터 다음 달 예약"},{"sido":"제주","name":"제주 공공체육시설 예약통합관리시스템","url":"https://psf.kr","how":"가입 후 구장 예약 → 담당자 승인 → 결제"}]};
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const FEE = {free:{t:'무료',c:'#38A86B'},cheap:{t:'3만 원 미만',c:'#F2A446'},pricey:{t:'3만 원 이상',c:'#E0533D'}};
+const RANK = {free:0,cheap:1,pricey:2};
+const SIDO = ['서울','경기','인천','강원','충북','충남','세종','대전','전북','광주','전남','경북','대구','울산','부산','경남','제주'];
+const CODE = {서울:'11',부산:'21',대구:'22',인천:'23',광주:'24',대전:'25',울산:'26',세종:'29',경기:'31',강원:'32',충북:'33',충남:'34',전북:'35',전남:'36',경북:'37',경남:'38',제주:'39'};
+const KINDS = ['풋살장','축구장','다목적구장'];
+const IMG = {futsal:'img/futsal.jpg'};
+const P = D.places.filter(p => FEE[p.fee_level]);
+const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
+let st = {region:'all', fee:'all', kind:'all', gu:'all', sel:null, more:12};
+try { const s = JSON.parse(localStorage.getItem('ht-ballspot') || 'null'); if (s && s.region && (s.region==='all' || CODE[s.region])) st = {...st, region:s.region, fee:FEE[s.fee]?s.fee:'all', kind:KINDS.includes(s.kind)?s.kind:'all'}; } catch(e) {}
+const save = () => { try { localStorage.setItem('ht-ballspot', JSON.stringify({region:st.region, fee:st.fee, kind:st.kind})); } catch(e) {} };
+
+const base = p => (st.fee==='all'||p.fee_level===st.fee) && (st.kind==='all'||p.kind===st.kind);
+const match = p => base(p) && (st.region==='all' || (p.sido===st.region && (st.gu==='all'||(p.districts||[]).includes(st.gu))));
+const pinsOf = p => p.pins ? p.pins : (p.lat ? [[p.lat,p.lng]] : []);
+const clean = n => n.replace(/\s*\(.*?\)/g,'');
+const tw = (s,size) => [...s].reduce((a,c) => a + (/[0-9]/.test(c) ? .58 : c === ' ' ? .28 : /[ -~·…]/.test(c) ? .6 : 1), 0) * size;
+const shortOf = p => { if (p.short) return p.short; const s = clean(p.name).replace(/\s*(인조잔디\s*|생활체육시설\s*)?(풋살장|축구장|다목적구장|풋살구장|인조구장)(\s*[A-Z])?$/,'').trim() || clean(p.name); return s.length > 10 ? s.slice(0,9)+'…' : s; };
+
+/* ---------- 지도 ---------- */
+const svg = $('map'), fig = $('fig'), ov = $('ov');
+let G = null, SG = {}, vb = null, raf = 0, tmr = 0;
+const XY = (lat,lng) => { const q = G.proj; if (lng > q.insetFrom) lng += q.insetDx; return [(lng-q.lng0)*q.kx, (q.latTop-lat)*q.ky]; };
+const sidoOf = n => G.sido.find(s => s.n === n);
+
+function target(){
+  const ar = fig.clientWidth / fig.clientHeight;
+  let b, pad = .015;
+  if (st.region === 'all') b = [0,0,G.w,G.h];
+  else {
+    b = sidoOf(st.region).fb.slice(); pad = .1;
+    for (const p of P) if (p.sido === st.region) for (const [la,ln] of pinsOf(p)) { const [x,y] = XY(la,ln); b = [Math.min(b[0],x),Math.min(b[1],y),Math.max(b[2],x),Math.max(b[3],y)]; }
+  }
+  let [x0,y0,x1,y1] = b, w = x1-x0, h = y1-y0;
+  x0 -= w*pad; y0 -= h*pad; w *= 1+2*pad; h *= 1+2*pad;
+  if (w/h < ar) { const nw = h*ar; x0 -= (nw-w)/2; w = nw; } else { const nh = w/ar; y0 -= (nh-h)/2; h = nh; }
+  return [x0,y0,w,h];
+}
+function zoomTo(t, done, instant){
+  cancelAnimationFrame(raf); clearTimeout(tmr);
+  const from = vb || t, t0 = performance.now(), dur = (instant || reduce || !vb) ? 0 : 560;
+  const put = () => svg.setAttribute('viewBox', vb.map(v => v.toFixed(3)).join(' '));
+  let fin = false;
+  const end = () => { if (fin) return; fin = true; cancelAnimationFrame(raf); clearTimeout(tmr); vb = t.slice(); put(); done(); };
+  if (!dur) return end();
+  const step = now => {
+    if (fin) return;
+    const k = Math.min(1, Math.max(0, (now-t0)/dur)), e = 1-Math.pow(1-k,3);
+    vb = from.map((v,i) => v+(t[i]-v)*e); put();
+    if (k < 1) raf = requestAnimationFrame(step); else end();
+  };
+  raf = requestAnimationFrame(step);
+  tmr = setTimeout(end, dur + 250);   /* 화면이 뒤에 있어 움직임이 멈춰도 끝은 맞춘다 */
+}
+function drawBase(){
+  $('g-base').innerHTML = `<path class="nb" d="${G.nb}"/>` + G.sido.map(s => `<path class="sido" data-r="${s.n}" d="${s.d}"><title>${s.n}</title></path>`).join('');
+  $('g-top').innerHTML = `<path class="river" d="${G.river}"/><rect class="inset" x="${G.inset.x}" y="${G.inset.y}" width="${G.inset.w}" height="${G.inset.h}" rx="2"/>`
+    + `<circle cx="${G.inset.dokdo[0]}" cy="${G.inset.dokdo[1]}" r="1.1" fill="#F5ECD9" stroke="rgba(38,51,91,.7)" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
+}
+function drawRegion(){
+  for (const el of svg.querySelectorAll('#g-base .sido')) { const r = el.dataset.r; el.classList.toggle('dim', st.region !== 'all' && r !== st.region); el.classList.toggle('cur', r === st.region); }
+  const sg = st.region === 'all' ? null : SG[CODE[st.region]];
+  $('g-sgg').innerHTML = sg ? `<path class="under" d="${sg.o}"/>` + sg.u.map(x => `<path class="unit" d="${x.d}"/>`).join('') + `<path class="outline" d="${sg.o}"/>` : '';
+}
+function need(r){
+  const c = CODE[r]; if (!c || SG[c] !== undefined) return;
+  SG[c] = null;
+  fetch(`geo/sgg-${c}.json`).then(x => x.json()).then(j => { SG[c] = j; if (st.region === r) { drawRegion(); drawOverlay(); } }).catch(() => { SG[c] = undefined; });
+}
+function drawOverlay(){
+  if (!G || !vb) return;
+  const u = vb[2] / fig.clientWidth, [vx,vy,vw,vh] = vb, f = n => (n*u).toFixed(3);
+  const inside = (x,y,m) => x > vx+m*u && x < vx+vw-m*u && y > vy+m*u && y < vy+vh-m*u;
+  const txt = (x,y,s,size,fill,o) => `<text x="${x.toFixed(2)}" y="${(y+size*u*.36).toFixed(2)}" text-anchor="middle" font-size="${f(size)}" fill="${fill}" opacity="${o}" paint-order="stroke" stroke="#FAF3E4" stroke-width="${f(3)}" stroke-linejoin="round">${esc(s)}</text>`;
+  const pill = (cx,cy,s,size) => { const w = (tw(s,size)+14)*u, h = (size+9)*u; return `<rect x="${(cx-w/2).toFixed(2)}" y="${(cy-h/2).toFixed(2)}" width="${w.toFixed(2)}" height="${h.toFixed(2)}" rx="${(h/2).toFixed(2)}" fill="#26335B"/><text x="${cx.toFixed(2)}" y="${(cy+size*u*.36).toFixed(2)}" text-anchor="middle" font-size="${f(size)}" fill="#FAF3E4">${esc(s)}</text>`; };
+  let h = '';
+  if (st.region === 'all') {
+    for (const [la,ln,s] of [[36.3,129.95,'동해'],[36.05,125.25,'서해'],[34.2,128.35,'남해']]) { const [x,y] = XY(la,ln); h += `<text x="${x.toFixed(2)}" y="${y.toFixed(2)}" text-anchor="middle" font-size="${f(13)}" fill="#3A4A7A" opacity=".55" font-style="italic" letter-spacing="${f(3)}">${s}</text>`; }
+    h += txt(G.inset.x + G.inset.w/2, G.inset.y - 8*u, '울릉도·독도', 10, '#3A4A7A', .8);
+    for (const p of P) if (base(p)) for (const [la,ln] of pinsOf(p)) { const [x,y] = XY(la,ln); h += `<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="${f(3.2)}" fill="${FEE[p.fee_level].c}" stroke="#fff" stroke-width="${f(1)}" pointer-events="none"/>`; }
+    for (const s of G.sido) {
+      const n = P.filter(p => p.sido === s.n && base(p)).length;
+      h += `<g class="rg" data-r="${s.n}" tabindex="0" role="button" aria-label="${s.n} ${n}곳"><rect x="${(s.lx-22*u).toFixed(2)}" y="${(s.ly-16*u).toFixed(2)}" width="${f(44)}" height="${f(32)}" fill="transparent"/>`
+        + (n ? pill(s.lx, s.ly, `${s.n} ${n}`, fig.clientWidth < 360 ? 11 : 12) : txt(s.lx, s.ly, s.n, 11, '#70583C', .85)) + `</g>`;
+    }
+  } else {
+    const sg = SG[CODE[st.region]];
+    for (const s of G.sido) if (s.n !== st.region && inside(s.lx,s.ly,20)) h += txt(s.lx, s.ly, s.n, 12, '#70583C', .7);
+    if (sg) {
+      const few = sg.u.length <= 6;
+      for (const l of sg.g.concat(sg.u.filter(x => !x.g))) { if (!inside(l.lx,l.ly,10)) continue; if (!few && l.bw/u < tw(l.n,11)*.95) continue; h += txt(l.lx, l.ly, l.n, 11, '#70583C', .9); }
+    }
+    const pins = [];
+    for (const p of P) if (p.sido === st.region) { const on = match(p); pinsOf(p).forEach(([la,ln],i,a) => { const [x,y] = XY(la,ln); pins.push({p,x,y,on,mid:i === (a.length>>1)}); }); }
+    pins.sort((a,b) => (a.on-b.on) || (RANK[b.p.fee_level]-RANK[a.p.fee_level]) || ((a.p.id===st.sel)-(b.p.id===st.sel)));
+    for (const q of pins) {
+      const sel = q.p.id === st.sel, r = sel ? 11 : 8;
+      h += q.on ? `<g class="pin" data-id="${esc(q.p.id)}" tabindex="0" role="button" aria-label="${esc(q.p.name)}"><circle cx="${q.x.toFixed(2)}" cy="${q.y.toFixed(2)}" r="${f(20)}" fill="transparent"/><circle cx="${q.x.toFixed(2)}" cy="${(q.y+1.5*u).toFixed(2)}" r="${f(r+2.5)}" fill="rgba(27,35,51,.18)"/><circle cx="${q.x.toFixed(2)}" cy="${q.y.toFixed(2)}" r="${f(r)}" fill="${FEE[q.p.fee_level].c}" stroke="#fff" stroke-width="${f(2.5)}"/></g>`
+        : `<circle cx="${q.x.toFixed(2)}" cy="${q.y.toFixed(2)}" r="${f(5)}" fill="${FEE[q.p.fee_level].c}" opacity=".25" pointer-events="none"/>`;
+    }
+    const boxes = [], hit = (a,b) => a.x < b.x+b.w && a.x+a.w > b.x && a.y < b.y+b.h && a.y+a.h > b.y;
+    const pb = pins.filter(q => q.on).map(q => ({x:q.x-10*u, y:q.y-10*u, w:20*u, h:20*u, id:q.p.id}));
+    const cand = pins.filter(q => q.on && (q.p.pins ? (q.p.id === st.sel && q.mid) : true))
+      .sort((a,b) => ((b.p.id===st.sel)-(a.p.id===st.sel)) || (RANK[a.p.fee_level]-RANK[b.p.fee_level]));
+    for (const q of cand) {
+      const s = shortOf(q.p), w = (tw(s,12)+14)*u, hh = 21*u, g = 12*u, sel = q.p.id === st.sel;
+      const opts = [[q.x-w/2, q.y-g-hh],[q.x-w/2, q.y+g],[q.x+g, q.y-hh/2],[q.x-g-w, q.y-hh/2]];
+      let got = null;
+      for (const [x,y] of opts) { const b = {x,y,w,h:hh}; if (x < vx+2*u || x+w > vx+vw-2*u || y < vy+2*u || y+hh > vy+vh-2*u) continue; if (boxes.some(o => hit(o,b)) || pb.some(o => o.id !== q.p.id && hit(o,b))) continue; got = b; break; }
+      if (!got && sel) got = {x:opts[0][0], y:opts[0][1], w, h:hh};
+      if (got) { boxes.push(got); h += `<g pointer-events="none">` + pill(got.x+w/2, got.y+hh/2, s, 12) + `</g>`; }
+    }
+  }
+  ov.innerHTML = h;
+  const km = [1,2,5,10,20,50,100].filter(k => k/1.112/u <= 96).pop() || 1, sc = $('scale');
+  sc.hidden = false; sc.firstElementChild.style.width = (km/1.112/u).toFixed(0)+'px'; sc.lastElementChild.textContent = km+'km';
+}
+function renderMap(instant){
+  if (!G) return;
+  $('maptitle').textContent = st.region === 'all' ? '전국 지도' : st.region+' 지도';
+  $('maphint').textContent = st.region === 'all' ? '지역을 누르면 확대돼요' : '핀을 누르면 카드로 가요';
+  $('back').hidden = st.region === 'all';
+  if (st.region !== 'all') need(st.region);
+  drawRegion(); ov.style.opacity = 0;
+  zoomTo(target(), () => { drawOverlay(); ov.style.opacity = 1; }, instant);
+}
+
+/* ---------- 목록·거르기 ---------- */
+let usedImg = new Set();
+function card(p){
+  const f = FEE[p.fee_level], ds = p.districts || [];
+  const where = p.sido + ' ' + (ds.length > 1 ? '여러 구' : (ds[0] || ''));
+  const naver = 'https://map.naver.com/p/search/' + encodeURIComponent(p.pins ? '한강공원 축구장' : (p.sido === '서울' || !ds[0] ? '' : ds[0]+' ') + clean(p.name));
+  return `<article class="card pc${st.sel===p.id?' on':''}" id="p-${esc(p.id)}">
+    <div class="pc-top"><span class="fee ${p.fee_level}" style="background:${f.c}">${f.t}</span><span>${esc(p.kind)} · ${esc(where)}</span></div>
+    ${p.image && IMG[p.image] && !usedImg.has(p.image) && usedImg.add(p.image) ? `<img class="thumb" src="${IMG[p.image]}" alt="강가 풋살장을 미니어처로 표현한 그림" loading="lazy">` : ''}
+    <h3>${esc(p.name)}</h3>
+    <div class="price" style="color:${p.fee_level==='free'?'var(--good)':'var(--navy)'}">${esc(p.price)}</div>
+    <dl>
+      ${p.fee_text ? `<dt>요금</dt><dd>${esc(p.fee_text)}</dd>` : ''}
+      ${p.booking ? `<dt>예약</dt><dd>${esc(p.booking)}</dd>` : ''}
+      ${p.opens ? `<dt>열림</dt><dd>${esc(p.opens)}</dd>` : ''}
+      ${p.surface ? `<dt>크기</dt><dd>${esc(p.surface)}</dd>` : ''}
+      ${(p.rules||[]).length ? `<dt>알아 둘 것</dt><dd><ul>${p.rules.map(r=>`<li>${esc(r)}</li>`).join('')}</ul></dd>` : ''}
+      ${p.note ? `<dt>참고</dt><dd>${esc(p.note)}</dd>` : ''}
+    </dl>
+    ${p.caution ? `<p class="note">${esc(p.caution)}</p>` : ''}
+    <div class="src">확인 ${esc(p.checked)} · 출처 ${esc(p.link_label || '')}</div>
+    <div class="btns"><a class="btn pri" href="${esc(p.link)}" target="_blank" rel="noopener">예약·안내 보기</a><a class="btn" href="${esc(naver)}" target="_blank" rel="noopener">네이버 지도</a>${pinsOf(p).length?`<button class="btn" type="button" data-show="${esc(p.id)}">지도에서</button>`:''}</div>
+  </article>`;
+}
+function sorted(){ return P.filter(match).sort((a,b) => (RANK[a.fee_level]-RANK[b.fee_level]) || (SIDO.indexOf(a.sido)-SIDO.indexOf(b.sido))); }
+function renderList(){
+  const L = sorted(); usedImg = new Set();
+  const where = st.region === 'all' ? '전국' : st.region + (st.gu !== 'all' ? ' '+st.gu : '');
+  $('count').textContent = L.length ? `${where} ${L.length}곳 · 무료부터 보여 드려요` : '';
+  const shown = L.slice(0, st.more), left = L.length - shown.length;
+  $('list').innerHTML = (L.length ? shown.map(card).join('') + (left > 0 ? `<button class="btn more" type="button" id="more">더 보기 (${left}곳 남음)</button>` : '')
+      : `<div class="card pc" style="text-align:center;color:var(--brown)">${esc(where)}에서 이 조건에 맞는 곳은 아직 정리하지 못했어요.<br>아래 '공식 예약 창구'에서 먼저 찾아보세요.</div>`)
+    + `<div class="hint"><b>빠진 곳이 있나요?</b> 우리 동네 공 찰 곳을 알거나 구장을 운영하고 계시면 인스타그램 <b>@halftime.footballtalk</b> DM으로 알려 주세요. <a href="#owner">자세히</a></div>`;
+}
+function renderFilters(){
+  const cntR = r => P.filter(p => base(p) && (r === 'all' || p.sido === r)).length;
+  $('regions').innerHTML = [['all','전국'], ...SIDO.map(s => [s,s])].map(([k,t]) => { const n = cntR(k); return `<button class="chip${n?'':' zero'}" type="button" data-region="${k}" aria-pressed="${st.region===k}">${t}${n?`<span class="n">${n}</span>`:''}</button>`; }).join('');
+  const inR = p => st.region === 'all' || p.sido === st.region;
+  const cntF = k => P.filter(p => inR(p) && (k==='all'||p.fee_level===k) && (st.kind==='all'||p.kind===st.kind)).length;
+  $('fees').innerHTML = '<span class="lab">요금</span>' + [['all','전체',null],['free','무료',FEE.free.c],['cheap','3만 원 미만',FEE.cheap.c],['pricey','3만 원 이상',FEE.pricey.c]]
+    .map(([k,t,c]) => `<button class="chip" type="button" data-fee="${k}" aria-pressed="${st.fee===k}">${c?`<i class="d" style="background:${c}"></i>`:''}${t}<span class="n">${cntF(k)}</span></button>`).join('');
+  $('kinds').innerHTML = [['all','모두'],...KINDS.map(k=>[k,k])].map(([k,t]) => `<button class="chip" type="button" data-kind="${k}" aria-pressed="${st.kind===k}">${t}</button>`).join('');
+  const gs = {}; for (const p of P) if (p.sido === st.region) for (const g of p.districts || []) gs[g] = (gs[g]||0)+1;
+  const names = Object.keys(gs).sort((a,b) => a.localeCompare(b,'ko'));
+  $('guwrap').hidden = st.region === 'all' || names.length < 2;
+  $('gu').innerHTML = `<option value="all">${st.region === 'all' ? '' : esc(st.region)+' '}전체</option>` + names.map(g => `<option value="${esc(g)}">${esc(g)} (${gs[g]})</option>`).join('');
+  $('gu').value = names.includes(st.gu) ? st.gu : 'all';
+  const box = $('regions'), cur = box.querySelector('[aria-pressed=true]'); if (cur) box.scrollLeft = Math.max(0, cur.offsetLeft - box.offsetLeft - box.clientWidth/2 + cur.clientWidth/2);
+}
+function renderPortals(){
+  const row = x => `<div class="prow"><span class="r">${esc(x.sido)}</span><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name)}</a><span>${esc(x.how)}</span></div>`;
+  const ord = x => x.sido === '전국' ? -1 : SIDO.indexOf(x.sido);
+  const all = D.portals.slice().sort((a,b) => ord(a)-ord(b)), nat = all.filter(x => x.sido === '전국');
+  if (st.region === 'all') {
+    $('ptitle').textContent = '공식 예약 창구';
+    $('portals').innerHTML = nat.map(row).join('') + `<details><summary>지역별 예약 창구 ${all.length-nat.length}곳 모두 보기</summary>${all.filter(x => x.sido !== '전국').map(row).join('')}</details><p class="src">위에서 지역을 고르면 그 지역 창구만 보여요.</p>`;
+  } else {
+    const mine = all.filter(x => x.sido === st.region);
+    $('ptitle').textContent = st.region + ' 공식 예약 창구';
+    $('portals').innerHTML = mine.map(row).join('') + nat.map(row).join('') + (mine.length ? '' : `<p class="src">${esc(st.region)}의 예약 사이트는 아직 확인하지 못했어요. 시·군청 누리집의 '통합예약'이나 공유누리에서 찾아보세요.</p>`);
+  }
+}
+function renderAll(mapMode){
+  renderFilters(); renderList(); renderPortals();
+  if (mapMode === 'zoom') renderMap(); else drawOverlay();
+}
+function setRegion(r){
+  if (r === st.region) return;
+  st.region = r; st.gu = 'all'; st.more = 12; st.sel = null; save(); renderAll('zoom');
+}
+function select(id, toCard){
+  const p = P.find(x => x.id === id); if (!p) return;
+  st.sel = id;
+  const jump = st.region !== p.sido && (st.region !== 'all' || !toCard);
+  if (jump) { st.region = p.sido; st.gu = 'all'; save(); }
+  st.more = Math.max(st.more, sorted().findIndex(x => x.id === id)+1);
+  if (jump) renderAll('zoom'); else { renderList(); drawOverlay(); }
+  const el = toCard ? $('p-'+id) : $('mapcard');
+  if (el) el.scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block:'start'});
+}
+$('gu').addEventListener('change', e => { st.gu = e.target.value; st.sel = null; st.more = 12; renderAll(); });
+$('back').addEventListener('click', () => setRegion('all'));
+document.addEventListener('click', e => {
+  const q = s => e.target.closest(s);
+  let el;
+  if (el = q('[data-region]')) setRegion(el.dataset.region);
+  else if (el = q('[data-fee]')) { st.fee = el.dataset.fee; st.sel = null; st.more = 12; save(); renderAll(); }
+  else if (el = q('[data-kind]')) { st.kind = el.dataset.kind; st.sel = null; st.more = 12; save(); renderAll(); }
+  else if (el = q('.pin')) select(el.dataset.id, true);
+  else if (el = q('[data-show]')) select(el.dataset.show, false);
+  else if (el = q('#more')) { st.more += 12; renderList(); }
+  else if (el = q('[data-r]')) setRegion(el.dataset.r);
+});
+document.addEventListener('keydown', e => { const el = e.target.closest && e.target.closest('.pin,.rg'); if (el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); el.dispatchEvent(new MouseEvent('click',{bubbles:true})); } });
+const dt = D.updated.replace(/^(\d+)-(\d+)-(\d+)$/, (m,y,mo,d) => `${+mo}월 ${+d}일`);
+$('upd').textContent = `공식 안내로 확인한 전국 ${P.length}곳 · ${dt} 기준`;
+renderAll();
+fetch('geo/base.json').then(x => x.json()).then(j => {
+  G = j; $('mapmsg').remove(); drawBase(); renderMap(true);
+  const ro = new ResizeObserver(() => { if (!G) return; cancelAnimationFrame(raf); clearTimeout(tmr); vb = target(); svg.setAttribute('viewBox', vb.map(v => v.toFixed(3)).join(' ')); drawOverlay(); ov.style.opacity = 1; });
+  ro.observe(fig);
+}).catch(() => { $('mapmsg').textContent = '지도를 불러오지 못했어요. 목록은 아래에서 볼 수 있어요.'; });
+}
+</script>
+</body>
+</html>
