@@ -1,0 +1,31 @@
+{
+ "name": "하프타임 공 찰 곳",
+ "short_name": "공 찰 곳",
+ "description": "전국 공공 풋살장·축구장을 무료·요금별로 찾아보세요. 만든 곳: 하프타임 상담소",
+ "lang": "ko",
+ "dir": "ltr",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#F5ECD9",
+ "theme_color": "#F5ECD9",
+ "icons": [
+  {
+   "src": "icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
