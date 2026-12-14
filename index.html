@@ -196,7 +196,23 @@ summary::-webkit-details-marker{display:none}
 .fc{font-size:13px;font-weight:700;line-height:20px;color:var(--navy);padding:2px 12px;border-radius:999px;border:1px solid var(--navy);white-space:nowrap}
 .fc.unsure{border-style:dashed;border-color:var(--brown);color:var(--brown)}
 .stale{display:inline-block;background:var(--orange);color:var(--navy);font-weight:800;border-radius:999px;padding:0 8px}
-.pc-head{margin-top:8px}
+.pc-head{margin-top:8px;cursor:pointer}
+.pc-tg{width:100%;margin-top:12px}
+.pc-tg .chev{width:18px;height:18px;margin-left:4px}
+.pc.open .pc-tg .chev{transform:rotate(180deg)}
+.pc:not(.open) .pc-more{display:none}
+.stk{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px;padding:4px 12px;border-radius:10px;background:var(--paper);font-size:14px;color:var(--brown)}
+.stk .tbtn{flex:none}
+.folds{padding:4px 16px}
+.fold+.fold{border-top:1px solid var(--line)}
+.fold summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;padding:8px 0;cursor:pointer;list-style:none}
+.fold summary::-webkit-details-marker{display:none}
+.fold summary b{display:block;color:var(--navy);font-size:17px;font-weight:800;line-height:1.4}
+.fold summary small{display:block;margin-top:2px;color:var(--brown);font-size:13px}
+.fold summary .chev{flex:none;width:20px;height:20px;color:var(--navy)}
+.fold[open] summary .chev{transform:rotate(180deg)}
+.fold .fd{padding:0 0 16px}
+.fold .fd p{margin:0 0 8px}
 .pc-head.ph{display:grid;grid-template-columns:minmax(0,1fr) 88px;gap:12px;align-items:start}
 .pc h3{margin:0;color:var(--navy);font-size:20px;line-height:28px;font-weight:900}
 .price{font-size:26px;font-weight:900;letter-spacing:-.01em;line-height:1.35}
@@ -436,14 +452,12 @@ html:has(.sheet[open]){overflow:hidden}
         <a class="osm" id="osm" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" hidden>© OpenStreetMap</a>
         <p class="tip up" id="tip">지역을 눌러 보세요</p>
       </div>
-      <div id="peek" aria-live="polite"></div>
       <p class="memsg" id="memsg" hidden></p>
       <div class="legend"><span><i style="background:var(--good)"></i>무료</span><span><i style="background:var(--cream);box-shadow:inset 0 0 0 2.5px var(--good)"></i>무료(확인 중)</span><span><i style="background:var(--orange)"></i>3만 원 미만</span><span><i style="background:var(--alert)"></i>3만 원 이상</span></div>
-      <button class="tbtn cupl" type="button" data-sheet="cup" id="cupl" hidden></button>
       <details class="maphelp"><summary>지도 보는 법<svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><p class="src" id="maphint">지역을 누르면 그 지역 지도로 커져요.</p></details>
     </section>
     <section aria-label="장소 목록">
-      <div class="hd lhd"><h2 id="count"></h2><small id="counthint"></small></div>
+      <div class="hd lhd" id="lhd"><h2 id="count"></h2><small id="counthint"></small></div>
       <div class="list" id="list"></div>
     </section>
   </div>
@@ -463,12 +477,6 @@ html:has(.sheet[open]){overflow:hidden}
     <button class="tbtn" type="button" id="howmore" aria-expanded="false">설명 보기</button>
   </section>
 
-  <section class="card blk" id="tell">
-    <h2>우리 동네 구장, 다녀온 이야기</h2>
-    <p>지도에 없는 구장을 알려 주시거나, 다녀온 곳을 한 줄로 남겨 주세요. 원정 때 팀이 같이 먹기 편했던 식당도 좋아요. 인스타그램 DM으로 받아요. 확인한 뒤 지도와 카드에 올려요.</p>
-    <div class="btns"><button class="btn" type="button" data-sheet="tell" data-mode="new">새 구장 알려 주기</button><button class="btn" type="button" data-sheet="tell" data-mode="rv">다녀온 한 줄 후기</button><button class="btn" type="button" data-sheet="tell" data-mode="eat">팀 식사 장소 알려 주기</button></div>
-  </section>
-
   <section class="card blk owner" id="owner">
     <span class="pill">구장 운영자님께</span>
     <h2 style="margin-top:8px">우리 구장도 지도에 올리고 싶다면</h2>
@@ -478,19 +486,21 @@ html:has(.sheet[open]){overflow:hidden}
     <p style="font-size:13px;opacity:.85">부모님·선수 여러분이 아는 '우리 동네 공 찰 곳' 제보도 같은 DM으로 받아요.</p>
   </section>
 
-  <div class="grid2">
-    <section class="card blk">
-      <h2>학교 운동장은요?</h2>
+  <section class="card blk folds" aria-label="더 알아보기">
+    <details class="fold" id="tell"><summary><span><b>우리 동네 구장, 다녀온 이야기</b><small>새 구장 · 한 줄 후기 · 팀 식사 장소 알려 주기</small></span><svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="fd">
+      <p>지도에 없는 구장을 알려 주시거나, 다녀온 곳을 한 줄로 남겨 주세요. 원정 때 팀이 같이 먹기 편했던 식당도 좋아요. 인스타그램 DM으로 받아요. 확인한 뒤 지도와 카드에 올려요.</p>
+    <div class="btns"><button class="btn" type="button" data-sheet="tell" data-mode="new">새 구장 알려 주기</button><button class="btn" type="button" data-sheet="tell" data-mode="rv">다녀온 한 줄 후기</button><button class="btn" type="button" data-sheet="tell" data-mode="eat">팀 식사 장소 알려 주기</button></div>
+    </div></details>
+    <details class="fold"><summary><span><b>학교 운동장은요?</b><small>학교 운동장 빌리는 방법</small></span><svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="fd">
       <p>서울 공립학교 운동장은 서울시교육청 학교시설 예약시스템에서 학교를 골라 신청하고, 학교가 승인하면 쓸 수 있어요. 생활체육으로 잠깐 빌릴 때 1시간 기준 일반 운동장 20,000원, 잔디 운동장 40,000원이에요. 수업과 학교 행사가 먼저라 되는 날은 학교마다 달라요.</p>
       <p>서울은 25개 구마다 운동장을 대여 등록한 학교 이름을 정리해 뒀어요. 위 '종류'에서 <b>학교 운동장</b>을 눌러 보세요. 다른 지역은 지역 교육청이나 학교 누리집에서 확인해요.</p>
       <div class="btns"><a class="btn" href="https://crs.sen.go.kr/" target="_blank" rel="noopener">서울 학교시설 예약시스템</a></div>
-    </section>
-    <section class="card blk">
-      <h2>쉬는 시간엔 축구 퀴즈</h2>
+    </div></details>
+    <details class="fold"><summary><span><b>쉬는 시간엔 축구 퀴즈</b><small>가족끼리 휴대폰 하나로 한 판</small></span><svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="fd">
       <p>공 차고 와서 가족끼리 한 판. 휴대폰 하나로 다 같이 하는 하프타임 축구 퀴즈예요.</p>
       <div class="btns"><a class="btn pri" href="https://tim-ahn83.github.io/halftime-quiz/" target="_blank" rel="noopener">축구 퀴즈 하러 가기</a></div>
-    </section>
-  </div>
+    </div></details>
+  </section>
 
   <div class="foot">
     <p>요금·시간·예약 방법은 바뀔 수 있어요. 가기 전에 공식 예약 페이지에서 다시 확인해 주세요. 이 앱은 예약을 대신하지 않고, 공식 안내를 모아 보여 주기만 해요. '사설' 표시가 있는 곳은 운영자가 누리집에 공개한 요금을 옮겨 적었어요.</p>
@@ -745,7 +755,7 @@ function renderMap(instant){
   tip.classList.toggle('hi', !!fc);
   tip.textContent = fc ? '카드에서 고른 곳 · ' + shortOf(fc) : st.region === 'all' ? '지역을 눌러 보세요' : bub ? '동그라미를 누르면 그 동네로 커져요' : '핀을 누르면 아래에 정보가 나와요';
   $('maphint').textContent = st.region === 'all' ? '지역을 누르면 그 지역 지도로 커져요.' : (bub ? '동그라미 숫자는 그 시·군·구에 있는 곳 수, 초록 점은 무료가 있다는 뜻이에요. 누르면 길이 보이는 지도로 커져요. '
-    : (st.gu === 'all' ? '시·군·구를 누르면 길이 보이는 지도로 커져요. ' : '') + '핀을 누르면 지도 바로 아래에 정보가 나와요. 핀 오른쪽 위 숫자는 같은 자리에 있는 곳 수예요. 점선 원이 있는 핀은 동네까지만 맞아요. ') + '정확한 자리는 주소와 네이버 지도로 확인해 주세요.';
+    : (st.gu === 'all' ? '시·군·구를 누르면 길이 보이는 지도로 커져요. ' : '') + '핀을 누르면 아래 목록에서 그 곳 카드가 열려요. 핀 오른쪽 위 숫자는 같은 자리에 있는 곳 수예요(누르면 그 곳들만 보여요). 점선 원이 있는 핀은 동네까지만 맞아요. ') + '정확한 자리는 주소와 네이버 지도로 확인해 주세요.';
   $('back').hidden = st.region === 'all';
   if (st.region !== 'all') need(st.region);
   drawRegion(); ov.style.opacity = 0; $('g-tiles').innerHTML = '';
@@ -753,37 +763,12 @@ function renderMap(instant){
 }
 
 /* ---------- 미리보기: 핀을 누르면 지도 바로 아래에 (지도를 가리지 않음) ---------- */
-function renderPeek(){
-  const box = $('peek');
+function renderPeek(){   /* 2026-12-14 저녁: 지도 아래 미리보기 상자는 뺐다(카드와 겹침). 핀 → 바로 그 곳 카드가 열린다 */
   $('tip').hidden = !!(st.sel || st.stack) && !(st.fromCard && st.sel === st.fromCard);   /* 카드의 '위 지도에서 보기'로 왔으면 주황 안내를 남긴다 */
-  if (st.stack) {
-    const g = (st._groups || []).find(g => g.key === st.stack);
-    if (!g) { box.innerHTML = ''; return; }
-    const same = g.m.every(q => kmOf(pinsOf(q.p)[q.i], pinsOf(g.m[0].p)[g.m[0].i]) < 0.16);
-    box.innerHTML = `<div class="peek"><div class="pk-hd"><div><b>${same ? '이 자리에' : '이 근처에'} ${g.m.length}곳이 있어요</b><small>${same ? '같은 공원·체육시설 안이에요' : '지도에서 겹쳐 보여서 묶었어요'}</small></div><button class="xbtn" type="button" data-close aria-label="닫기">${XI}</button></div>`
-      + g.m.map(q => `<button class="row" type="button" data-id="${esc(q.p.id)}" data-i="${q.i}"><i style="background:${pinFill(q.p)};box-shadow:inset 0 0 0 ${unsure(q.p) ? '2.5px #38A86B' : '0 transparent'}"></i><b>${esc(nameOf(q.p, q.p.pins ? q.i : null))}</b>${CHR}<small>${esc(q.p.price)} · ${esc(q.p.kind)}</small></button>`).join('') + `</div>`;
-    return;
-  }
-  const p = st.sel && st.region !== 'all' ? P.find(x => x.id === st.sel) : null;
-  if (!p) { box.innerHTML = ''; return; }
-  const i = p.pins ? st.selPin : null, x = subOf(p, i), d = distOf(st.me, p);
-  const g = (st._groups || []).find(g => g.m.length > 1 && g.m.some(q => q.p.id === p.id && (i == null || q.i === i)));
-  const parts = [];
-  if (x) parts.push(esc(x) + '한강공원');
-  else if (p.address) parts.push(esc(p.address) + (p.addr_park ? ' <span class="tag">공원 주소</span>' : ''));
-  if (p.approx) parts.push(`<small>핀은 동네까지만 맞아요 · 정확한 자리는 ${p.address ? '주소로' : '예약·안내에서'} 확인</small>`);
-  box.innerHTML = `<div class="peek">
-    <div class="pk-top">${feeBadge(p)}${FC[p.free] ? `<span class="fc ${p.free}">${FC[p.free]}</span>` : ''}<span class="k">${esc(p.kind)}</span>${d ? `<span class="dist">${fmtKm(d.d, p)}</span>` : ''}${favBtn(p)}<button class="xbtn" type="button" data-close aria-label="닫기">${XI}</button></div>
-    <h3>${esc(nameOf(p, i))}</h3>
-    <div class="pr" style="color:${p.fee_level==='free'&&!unsure(p)?'var(--good)':'var(--navy)'}">${esc(p.price)}</div>
-    ${parts.length ? `<div class="paddr"><b>${x || !p.address ? '위치' : '주소'}</b><span>${parts.join('<br>')}</span></div>` : ''}
-    <div class="btns"><button class="btn pri" type="button" data-detail="${esc(p.id)}">자세히 보기</button>${nvBtn(p, i)}</div>
-    ${g ? `<button class="tbtn" type="button" data-stack="${esc(g.key)}">이 자리 다른 곳 ${g.m.length-1}곳 보기</button>` : ''}
-  </div>`;
 }
 /* 펼친 곳이 화면에 들어오게: 위(topEl)는 가리지 않고 아래(botEl)까지 최대한 보이게 내린다 */
 const reveal = (topEl, botEl) => setTimeout(() => { if (!topEl) return; const t = topEl.getBoundingClientRect().top - ($('sbar').hidden ? 72 : 128), b = (botEl || topEl).getBoundingClientRect().bottom - innerHeight + 16; const dy = t < 0 ? t : b > 0 ? Math.min(b, t) : 0; if (dy) scrollBy({top:dy, behavior: reduce ? 'auto' : 'smooth'}); }, 30);
-function pickPin(id, i){ st.sel = id; st.selPin = i == null || i === '' || isNaN(i) ? null : +i; st.stack = null; drawOverlay(); renderPeek(); renderList(); reveal($('fig'), $('peek')); }
+function pickPin(id){ st.fromCard = null; select(id, true); }   /* 핀 하나 → 목록에서 그 곳 카드를 펼쳐 보여 준다 */
 /* 내 위치: 위치를 받으면 가장 가까운 곳의 시·도 → 내가 있는 시·군·구로 들어가고, 목록을 가까운 순으로. 위치는 이 화면 안에서만 쓰고 어디에도 보내지 않는다 */
 let meGu = false;
 function guAt(ll){ const sg = SG[CODE[st.region]]; if (!sg || !G) return 'all'; const [x,y] = XY(ll[0], ll[1]), els = svg.querySelectorAll('#g-sgg .unit'); let gu = 'all'; sg.u.forEach((u,i) => { try { if (gu === 'all' && els[i] && els[i].isPointInFill(new DOMPoint(x,y))) gu = u.g || u.n; } catch(e) {} }); return gu; }
@@ -799,16 +784,20 @@ function useMe(ll){
 /* ---------- 목록·거르기 ---------- */
 const fmtDate = s => { const m = /^(\d+)-(\d+)-(\d+)/.exec(s || ''); return m ? (+m[1] !== new Date().getFullYear() ? m[1]+'년 ' : '') + `${+m[2]}월 ${+m[3]}일` : (s || ''); };
 const feeBadge = p => `<span class="fee${unsure(p) ? ' unsure' : ''}"><i${unsure(p) ? '' : ` style="background:${FEE[p.fee_level].c}"`}></i>${FEE[p.fee_level].t}</span>`;
+const OPEN = new Set();   /* 펼친 카드(이 화면에서만 기억) */
 function card(p){
   const ds = p.districts || [], where = whereOf(p), ph = p.photo, x = X(p), school = p.kind === '학교 운동장';
   const dm = distOf(st.me, p);
   const row = (k, v) => v ? `<dt>${k}</dt><dd>${v}</dd>` : '';
   const fac = (k, f) => f ? row(k, esc(f[0]) + (f[1] ? ` <a class="srcl" href="${esc(f[1])}" target="_blank" rel="noopener">안내</a>` : '')) : '';
   const shoe = shoeOf(p);
-  return `<article class="card pc${st.sel===p.id?' on':''}" id="p-${esc(p.id)}">
+  const op = OPEN.has(p.id);
+  return `<article class="card pc${st.sel===p.id?' on':''}${op?' open':''}" id="p-${esc(p.id)}">
     <div class="pc-top">${feeBadge(p)}${FC[p.free] ? `<span class="fc ${p.free}">${FC[p.free]}</span>` : ''}<span>${esc(p.kind)} · ${esc(where)}</span>${dm ? `<span class="dist">${fmtKm(dm.d, p)}</span>` : ''}${school ? '' : favBtn(p)}</div>
-    <div class="pc-head${ph ? ' ph' : ''}"><div><h3>${esc(p.name)}</h3><div class="price" style="color:${p.fee_level==='free'&&!unsure(p)?'var(--good)':'var(--navy)'}">${esc(p.price)}</div></div>${ph ? `<button class="phb" type="button" data-photo aria-label="${esc(p.name)} 사진 크게 보기"><img src="${esc(ph.src)}" width="88" height="66" alt="${esc(ph.alt)}" loading="lazy"></button>` : ''}</div>
+    <div class="pc-head${ph ? ' ph' : ''}" data-tg="${esc(p.id)}"><div><h3>${esc(p.name)}</h3><div class="price" style="color:${p.fee_level==='free'&&!unsure(p)?'var(--good)':'var(--navy)'}">${esc(p.price)}</div></div>${ph ? `<button class="phb" type="button" data-photo aria-label="${esc(p.name)} 사진 크게 보기"><img src="${esc(ph.src)}" width="88" height="66" alt="${esc(ph.alt)}" loading="lazy"></button>` : ''}</div>
     ${ph ? `<img class="pbig" src="${esc(ph.src)}" alt="" loading="lazy" hidden>` : ''}
+    <button class="btn pc-tg" type="button" data-tg="${esc(p.id)}" aria-expanded="${op}"><span class="lb">${op ? '접기' : '상세 보기'}</span>${CHEV}</button>
+    <div class="pc-more">
     <dl>
       ${p.address ? `<dt>주소</dt><dd class="addr">${esc(p.address)}${p.addr_park ? ' <span class="tag">공원 주소</span>' : ''}</dd>` : ''}
       ${p.owner ? `<dt>운영</dt><dd>${esc(p.owner)} <span class="tag">사설</span></dd>` : ''}
@@ -838,6 +827,7 @@ function card(p){
         <div class="btns"><a class="btn org" href="${DM}" target="_blank" rel="noopener" data-report="${esc(p.id)}">${IGI}복사하고 DM으로 보내기</a></div>
         <p class="src repmsg" aria-live="polite">누르면 적은 글이 복사되고 하프타임 상담소 인스타그램 DM 창이 열려요. 붙여넣고 보내 주세요.</p>
       </details><button class="tbtn" type="button" data-share="${esc(p.id)}" aria-label="${esc(p.name)} 공유하기"><span class="lb">공유</span></button></div>
+    </div>
     </div>
   </article>`;
 }
@@ -873,7 +863,7 @@ function fromHash(){
   let id = ''; try { id = decodeURIComponent(location.hash.slice(1)); } catch(e) {}
   if (id.slice(0,2) !== 'p-') return null;
   const p = P.find(x => x.id === id.slice(2)); if (!p) return null;
-  st = {...st, region:p.sido, fee:[], free:[], kind:[], opt:[], gu:'all', sel:p.id};
+  st = {...st, region:p.sido, fee:[], free:[], kind:[], opt:[], gu:'all', sel:p.id}; OPEN.add(p.id);
   st.more = Math.max(12, sorted().findIndex(x => x.id === p.id) + 1);
   return p;
 }
@@ -881,12 +871,14 @@ const toCard = id => requestAnimationFrame(() => { const el = $('p-'+id); if (el
 
 function sorted(){ const L = P.filter(match); if (st.me) { const d = p => { const x = distOf(st.me, p); return x ? x.d : 1e9; }; return L.sort((a,b) => d(a) - d(b)); } return L.sort((a,b) => (RANK[a.fee_level]-RANK[b.fee_level]) || ((FCR[a.free]||0)-(FCR[b.free]||0)) || (SIDO.indexOf(a.sido)-SIDO.indexOf(b.sido))); }
 function renderList(){
-  const L = sorted();
+  const g = st.stack ? (st._groups || []).find(g => g.key === st.stack) : null, ids = g ? new Set(g.m.map(q => q.p.id)) : null;
+  const L = ids ? sorted().filter(p => ids.has(p.id)) : sorted();
   const where = st.region === 'all' ? '전국' : st.region + (st.gu !== 'all' ? ' '+st.gu : '');
-  $('count').textContent = `${where} ${L.length}곳`;
-  $('counthint').textContent = L.length ? (st.me ? '내 위치에서 가까운 순 · 직선거리' : '무료부터 보여 드려요') : '';
+  $('count').textContent = ids ? `지도에서 고른 자리 ${L.length}곳` : `${where} ${L.length}곳`;
+  $('counthint').textContent = ids ? '' : L.length ? (st.me ? '내 위치에서 가까운 순 · 직선거리' : '무료부터 보여 드려요') : '';
   const shown = L.slice(0, st.more), left = L.length - shown.length, loose = L.length ? 0 : P.filter(inGu).length;
-  $('list').innerHTML = (L.length ? shown.map(card).join('') + (left > 0 ? `<button class="btn more" type="button" id="more">더 보기 (${left}곳 남음)</button>` : '')
+  $('list').innerHTML = (ids ? `<div class="stk"><span>같은 자리에 있는 곳만 보여요</span><button class="tbtn" type="button" data-close>모두 보기</button></div>` : '')
+    + (L.length ? shown.map(card).join('') + (left > 0 ? `<button class="btn more" type="button" id="more">더 보기 (${left}곳 남음)</button>` : '')
       : (loose ? `<div class="card pc" style="text-align:center;color:var(--brown)">${esc(where)}에는 고른 조건에 맞는 곳이 없어요.<br>조건을 풀면 <b style="color:var(--navy)">${loose}곳</b>이 있어요.<div class="btns" style="justify-content:center"><button class="btn" type="button" id="loosen">조건 풀고 보기</button></div></div>`
       : `<div class="card pc" style="text-align:center;color:var(--brown)">${esc(where)}에서 이 조건에 맞는 곳은 아직 정리하지 못했어요.<br>아래 '공식 예약 창구'에서 먼저 찾아보세요.</div>`))
     + MADE_CARD;
@@ -1171,9 +1163,6 @@ function tellBody(p){
 }
 function renderQuick(){
   const n = $('favn'); n.hidden = !FAV.length; n.textContent = FAV.length;
-  const E = upEvents(), mine = st.region !== 'all' ? E.filter(e => e.sido === st.region) : [], c = $('cupl');
-  c.hidden = !E.length;
-  if (E.length) c.innerHTML = esc(mine.length ? `${st.region}에서 ${mdOf(mine[0].start)} ${mine[0].name}` : `다가오는 유소년 대회 ${E.length}개 보기`) + CHR;
 }
 function goCard(id){
   const p = P.find(x => x.id === id); if (!p) return;
@@ -1197,6 +1186,7 @@ function setRegion(r, open){   /* open: 찾기 상자에서 이어서 펼칠 줄
 }
 function select(id, toCard){
   const p = P.find(x => x.id === id); if (!p) return;
+  if (toCard) OPEN.add(id);
   st.sel = id; st.selPin = null; st.stack = null;
   const jump = st.region !== p.sido && (st.region !== 'all' || !toCard);
   if (jump) { st.region = p.sido; st.gu = 'all'; save(); }
@@ -1237,7 +1227,7 @@ document.addEventListener('click', e => {
   else if (el = q('[data-reset]')) { st.region = 'all'; st.gu = 'all'; st.fee = []; st.free = []; st.kind = []; st.opt = []; st.sel = null; st.stack = null; st.selPin = null; st.me = null; st.more = 12; ui.open = null; save(); renderAll('zoom'); }
   else if (el = q('[data-jump]')) $('finder').scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block:'start'});
   else if (el = q('[data-close]')) { st.sel = null; st.selPin = null; st.stack = null; st.fromCard = null; drawOverlay(); renderPeek(); renderList(); renderMap(); }
-  else if (el = q('[data-stack]')) { st.stack = el.dataset.stack; st.sel = null; st.selPin = null; drawOverlay(); renderPeek(); renderList(); reveal($('fig'), $('peek')); }
+  else if (el = q('[data-stack]')) { st.stack = el.dataset.stack; st.sel = null; st.selPin = null; st.fromCard = null; drawOverlay(); renderPeek(); renderList(); $('lhd').scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block:'start'}); }
   else if (el = q('.pin[data-id],.row[data-id]')) pickPin(el.dataset.id, el.dataset.i);
   else if (el = q('[data-detail]')) { const id = el.dataset.detail; st.more = Math.max(st.more, sorted().findIndex(x => x.id === id) + 1); renderList(); const c = $('p-' + id); if (c) c.scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block:'start'}); }
   else if (el = q('[data-go]')) { ui.open = null; renderFinder(); $('mapcard').scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block:'start'}); }
@@ -1254,6 +1244,7 @@ document.addEventListener('click', e => {
   }
   else if (el = q('[data-share]')) shareOf(el);
   else if (el = q('[data-photo]')) { const b = el.closest('.pc').querySelector('.pbig'); if (b) b.hidden = !b.hidden; }
+  else if (el = q('[data-tg]')) { const c = el.closest('.pc'), b = c.querySelector('.pc-tg'), on = c.classList.toggle('open'); on ? OPEN.add(el.dataset.tg) : OPEN.delete(el.dataset.tg); b.setAttribute('aria-expanded', on); b.querySelector('.lb').textContent = on ? '접기' : '상세 보기'; }
   else if (el = q('#howmore')) { const on = $('how').classList.toggle('open'); el.textContent = on ? '설명 접기' : '설명 보기'; el.setAttribute('aria-expanded', on); }
   else if (el = q('[data-kind]')) { st.kind = tog(st.kind, el.dataset.kind); st.sel = null; st.stack = null; st.more = 12; save(); renderAll(); }
   else if (el = q('#loosen')) { st.fee = []; st.free = []; st.kind = []; st.opt = []; st.more = 12; save(); renderAll(); }
