@@ -205,14 +205,16 @@ summary::-webkit-details-marker{display:none}
 .stk .tbtn{flex:none}
 .folds{padding:4px 16px}
 .fold+.fold{border-top:1px solid var(--line)}
-.fold summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;padding:8px 0;cursor:pointer;list-style:none}
-.fold summary::-webkit-details-marker{display:none}
-.fold summary b{display:block;color:var(--navy);font-size:17px;font-weight:800;line-height:1.4}
-.fold summary small{display:block;margin-top:2px;color:var(--brown);font-size:13px}
-.fold summary .chev{flex:none;width:20px;height:20px;color:var(--navy)}
-.fold[open] summary .chev{transform:rotate(180deg)}
+.fold>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;padding:8px 0;cursor:pointer;list-style:none}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary b{display:block;color:var(--navy);font-size:17px;font-weight:800;line-height:1.4}
+.fold>summary small{display:block;margin-top:2px;color:var(--brown);font-size:13px}
+.fold>summary .chev{flex:none;width:20px;height:20px;color:var(--navy)}
+.fold[open]>summary .chev{transform:rotate(180deg)}
 .fold .fd{padding:0 0 16px}
 .fold .fd p{margin:0 0 8px}
+.fold#how .fd{padding-top:4px}
+.fold{scroll-margin-top:132px}
 .pc-head.ph{display:grid;grid-template-columns:minmax(0,1fr) 88px;gap:12px;align-items:start}
 .pc h3{margin:0;color:var(--navy);font-size:20px;line-height:28px;font-weight:900}
 .price{font-size:26px;font-weight:900;letter-spacing:-.01em;line-height:1.35}
@@ -252,6 +254,7 @@ summary::-webkit-details-marker{display:none}
 .made .mk img{width:56px;height:56px;border-radius:50%;display:block}
 .made .id{margin:0;color:var(--brown);font-size:13px;font-weight:700}
 .made p{margin:8px 0 0}
+.made .nw{white-space:nowrap}
 .made p a{font-weight:700;color:var(--navy);white-space:nowrap}
 .blk{padding:16px;margin-top:24px;scroll-margin-top:64px}
 @media(min-width:720px){.blk{padding:24px}}
@@ -407,7 +410,7 @@ html:has(.sheet[open]){overflow:hidden}
 <body>
 <header class="top"><div class="wrap">
   <div class="wmrow"><a class="wm" href="#top"><b>하프타임</b><i></i><span>공 찰 곳</span></a><span class="bt">시험판</span></div>
-  <button class="ghost" type="button" data-share="app" aria-label="이 지도 공유하기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 12v7h14v-7"/></svg><span class="lb">공유</span></button>
+  <button class="ghost" type="button" data-share="app" aria-label="'공 찰 곳' 공유하기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 12v7h14v-7"/></svg><span class="lb">공유</span></button>
 </div></header>
 <main class="wrap" id="top">
   <section class="hero">
@@ -462,8 +465,8 @@ html:has(.sheet[open]){overflow:hidden}
     </section>
   </div>
 
-  <section class="card blk" id="how">
-    <h2 id="ptitle">공식 예약 창구</h2>
+  <section class="card blk folds" aria-label="더 알아보기">
+    <details class="fold" id="how"><summary><span><b id="ptitle">공식 예약 창구</b><small>지역 예약 사이트 · 예약 이렇게 해요</small></span><svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="fd">
     <div id="portals"></div>
     <h3 class="sub">예약 이렇게 해요</h3>
     <ol class="steps">
@@ -475,18 +478,7 @@ html:has(.sheet[open]){overflow:hidden}
     </ol>
     <p class="note d">매크로·대리 예약은 쓰지 마세요. 너무 빨리 끝난 예약은 부정 예약으로 보고 취소하는 곳도 있어요.</p>
     <button class="tbtn" type="button" id="howmore" aria-expanded="false">설명 보기</button>
-  </section>
-
-  <section class="card blk owner" id="owner">
-    <span class="pill">구장 운영자님께</span>
-    <h2 style="margin-top:8px">우리 구장도 지도에 올리고 싶다면</h2>
-    <p>풋살장·축구장을 운영하고 계신가요? 인스타그램 <span class="id">@halftime.footballtalk</span> 으로 DM을 보내 주세요. 내용을 확인한 뒤 지도와 목록에 올려 드려요.</p>
-    <ul><li>구장 이름과 주소</li><li>요금(시간 기준)과 예약 방법</li><li>유소년·가족이 이용할 때 알아 둘 점</li></ul>
-    <div class="btns"><a class="btn org" href="https://www.instagram.com/halftime.footballtalk/" target="_blank" rel="noopener">인스타그램에서 DM 보내기</a></div>
-    <p style="font-size:13px;opacity:.85">부모님·선수 여러분이 아는 '우리 동네 공 찰 곳' 제보도 같은 DM으로 받아요.</p>
-  </section>
-
-  <section class="card blk folds" aria-label="더 알아보기">
+    </div></details>
     <details class="fold" id="tell"><summary><span><b>우리 동네 구장, 다녀온 이야기</b><small>새 구장 · 한 줄 후기 · 팀 식사 장소 알려 주기</small></span><svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="fd">
       <p>지도에 없는 구장을 알려 주시거나, 다녀온 곳을 한 줄로 남겨 주세요. 원정 때 팀이 같이 먹기 편했던 식당도 좋아요. 인스타그램 DM으로 받아요. 확인한 뒤 지도와 카드에 올려요.</p>
     <div class="btns"><button class="btn" type="button" data-sheet="tell" data-mode="new">새 구장 알려 주기</button><button class="btn" type="button" data-sheet="tell" data-mode="rv">다녀온 한 줄 후기</button><button class="btn" type="button" data-sheet="tell" data-mode="eat">팀 식사 장소 알려 주기</button></div>
@@ -500,6 +492,15 @@ html:has(.sheet[open]){overflow:hidden}
       <p>공 차고 와서 가족끼리 한 판. 휴대폰 하나로 다 같이 하는 하프타임 축구 퀴즈예요.</p>
       <div class="btns"><a class="btn pri" href="https://tim-ahn83.github.io/halftime-quiz/" target="_blank" rel="noopener">축구 퀴즈 하러 가기</a></div>
     </div></details>
+  </section>
+
+  <section class="card blk owner" id="owner">
+    <span class="pill">구장 운영자님께</span>
+    <h2 style="margin-top:8px">우리 구장도 지도에 올리고 싶다면</h2>
+    <p>풋살장·축구장을 운영하고 계신가요? 인스타그램 <span class="id">@halftime.footballtalk</span> 으로 DM을 보내 주세요. 내용을 확인한 뒤 지도와 목록에 올려 드려요.</p>
+    <ul><li>구장 이름과 주소</li><li>요금(시간 기준)과 예약 방법</li><li>유소년·가족이 이용할 때 알아 둘 점</li></ul>
+    <div class="btns"><a class="btn org" href="https://www.instagram.com/halftime.footballtalk/" target="_blank" rel="noopener">인스타그램에서 DM 보내기</a></div>
+    <p style="font-size:13px;opacity:.85">부모님·선수 여러분이 아는 '우리 동네 공 찰 곳' 제보도 같은 DM으로 받아요.</p>
   </section>
 
   <div class="foot">
@@ -831,12 +832,12 @@ function card(p){
     </div>
   </article>`;
 }
-/* 목록 끝: 이 지도를 만든 인스타그램 계정 안내 + 공유 (주소만 전해 받은 사람도 계정을 알 수 있게) */
+/* 목록 끝: '공 찰 곳'을 만든 인스타그램 계정 안내 + 공유 (주소만 전해 받은 사람도 계정을 알 수 있게) */
 const MADE_CARD = `<section class="card made" aria-label="만든 곳">
     <span class="pill">만든 곳</span>
-    <div class="mk"><img src="img/profile.jpg" width="56" height="56" alt="하프타임 상담소 로고" loading="lazy"><div><h2>하프타임 상담소가 만든 지도예요</h2><p class="id">인스타그램 @halftime.footballtalk</p></div></div>
+    <div class="mk"><img src="img/profile.jpg" width="56" height="56" alt="하프타임 상담소 로고" loading="lazy"><div><h2>하프타임 상담소가 만든 <span class="nw">'공 찰 곳'이에요</span></h2><p class="id">인스타그램 @halftime.footballtalk</p></div></div>
     <p>유소년 축구 선수와 부모의 축구 고민을 나누는 인스타그램이에요. 축구 속담 상담과 대회 날 이야기를 올려요. 빠진 곳·틀린 곳도 DM으로 알려 주세요. <a href="#owner">구장 운영자라면 ›</a></p>
-    <div class="btns col"><a class="btn org" href="${INSTA}" target="_blank" rel="noopener"><svg class="ig" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor" stroke="none"/></svg>인스타그램에서 보기</a>${REEL ? `<a class="btn" href="${REEL}" target="_blank" rel="noopener">소개 릴스 보기</a>` : ''}<button class="btn" type="button" data-share="app"><span class="lb">이 지도 공유하기</span></button></div>
+    <div class="btns col"><a class="btn org" href="${INSTA}" target="_blank" rel="noopener"><svg class="ig" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor" stroke="none"/></svg>인스타그램에서 보기</a>${REEL ? `<a class="btn" href="${REEL}" target="_blank" rel="noopener">소개 릴스 보기</a>` : ''}<button class="btn" type="button" data-share="app"><span class="lb">'공 찰 곳' 공유하기</span></button></div>
   </section>`;
 
 /* ---------- 공유 ---------- */
@@ -880,7 +881,7 @@ function renderList(){
   $('list').innerHTML = (ids ? `<div class="stk"><span>같은 자리에 있는 곳만 보여요</span><button class="tbtn" type="button" data-close>모두 보기</button></div>` : '')
     + (L.length ? shown.map(card).join('') + (left > 0 ? `<button class="btn more" type="button" id="more">더 보기 (${left}곳 남음)</button>` : '')
       : (loose ? `<div class="card pc" style="text-align:center;color:var(--brown)">${esc(where)}에는 고른 조건에 맞는 곳이 없어요.<br>조건을 풀면 <b style="color:var(--navy)">${loose}곳</b>이 있어요.<div class="btns" style="justify-content:center"><button class="btn" type="button" id="loosen">조건 풀고 보기</button></div></div>`
-      : `<div class="card pc" style="text-align:center;color:var(--brown)">${esc(where)}에서 이 조건에 맞는 곳은 아직 정리하지 못했어요.<br>아래 '공식 예약 창구'에서 먼저 찾아보세요.</div>`))
+      : `<div class="card pc" style="text-align:center;color:var(--brown)">${esc(where)}에서 이 조건에 맞는 곳은 아직 정리하지 못했어요.<br><button class="lnk" type="button" data-openhow>아래 '공식 예약 창구'</button>에서 먼저 찾아보세요.</div>`))
     + MADE_CARD;
 }
 /* ---------- 찾기 상자 (2026-12-12: C안 방식 + A안 칸 모양) ----------
@@ -1245,6 +1246,7 @@ document.addEventListener('click', e => {
   else if (el = q('[data-share]')) shareOf(el);
   else if (el = q('[data-photo]')) { const b = el.closest('.pc').querySelector('.pbig'); if (b) b.hidden = !b.hidden; }
   else if (el = q('[data-tg]')) { const c = el.closest('.pc'), b = c.querySelector('.pc-tg'), on = c.classList.toggle('open'); on ? OPEN.add(el.dataset.tg) : OPEN.delete(el.dataset.tg); b.setAttribute('aria-expanded', on); b.querySelector('.lb').textContent = on ? '접기' : '상세 보기'; }
+  else if (el = q('[data-openhow]')) { $('how').open = true; $('how').scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block:'start'}); }
   else if (el = q('#howmore')) { const on = $('how').classList.toggle('open'); el.textContent = on ? '설명 접기' : '설명 보기'; el.setAttribute('aria-expanded', on); }
   else if (el = q('[data-kind]')) { st.kind = tog(st.kind, el.dataset.kind); st.sel = null; st.stack = null; st.more = 12; save(); renderAll(); }
   else if (el = q('#loosen')) { st.fee = []; st.free = []; st.kind = []; st.opt = []; st.more = 12; save(); renderAll(); }
