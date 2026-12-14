@@ -84,10 +84,14 @@ summary::-webkit-details-marker{display:none}
 .notice li{margin-top:4px}
 /* 찾기 상자 (2026-12-12 사장님 결정): C안 방식(칸을 누르면 바로 아래 펼침, 요금·종류는 한 판, 내려가면 화면 위에 조건 한 줄)
    + A안 모양(2×2 칸, 고른 칸은 곤색으로 채움). 칸마다 곳 수를 늘 보인다(지역 → 시·군·구 → 요금 → 종류 차례로 좁혀 간 수) */
-.finder{margin-top:8px;padding:4px 12px 12px;scroll-margin-top:64px}
-.finder .hd{min-height:48px;padding:0 4px}
-.finder h2{margin:0;color:var(--navy);font-size:20px;font-weight:900;line-height:28px}
-.finder h2 small{margin-left:8px;font-size:13px;font-weight:500;color:var(--brown)}
+.finder{margin-top:8px;padding:0 12px 12px;scroll-margin-top:64px;border:2px solid var(--navy);background:#FFFDF8;box-shadow:0 6px 18px rgba(38,51,91,.16)}
+/* 2026-12-14: 찾기 상자가 앱의 핵심 → 곤색 머리띠 + 곤색 테두리 + 흰 칸(입력칸처럼). 아래 바로가기(크림)와 구분 */
+.finder .hd{min-height:52px;margin:0 -12px 12px;padding:4px 8px 4px 14px;border-radius:10px 10px 0 0;background:var(--navy)}
+.finder h2{margin:0;display:flex;align-items:center;flex-wrap:wrap;gap:0 8px;color:#fff;font-size:20px;font-weight:900;line-height:28px}
+.finder h2 .fi{width:22px;height:22px;fill:none;stroke:var(--orange);stroke-width:2.6;stroke-linecap:round;flex:none}
+.finder h2 small{font-size:13px;font-weight:500;color:rgba(250,243,228,.82)}
+.finder .hd .tbtn{color:var(--cream)}
+.finder .tile:not(.on):not(.wait){background:#fff;border:1.5px solid rgba(38,51,91,.3)}
 @media(max-width:399px){.finder h2 small{display:none}}
 .sn{width:20px;height:20px;border-radius:50%;background:var(--orange);color:var(--navy);font-weight:800;font-size:13px;display:grid;place-items:center;flex:none}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -317,7 +321,14 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 .row b{color:var(--navy);font-weight:800;font-size:15px;line-height:1.35}
 .row small{grid-column:2;font-size:13px;color:var(--brown)}
 .row .ic{grid-row:span 2;color:var(--navy)}
-.memsg{margin:8px 0 0;font-size:13px;font-weight:700;color:var(--brown);text-align:center}
+.memsg{display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0;padding:10px 12px;border-radius:10px;border:2px solid var(--orange);background:#FFF3DF;color:var(--navy);font-size:15px;font-weight:800;line-height:1.45;text-align:center}
+.memsg[hidden]{display:none}
+.memsg small{display:block;font-size:13px;font-weight:500;color:var(--brown)}
+.memsg.err{font-weight:700}
+.spin{width:20px;height:20px;flex:none;border-radius:50%;border:3px solid rgba(38,51,91,.18);border-top-color:var(--navy);animation:spin .8s linear infinite}
+.ghost .spin{width:16px;height:16px;border-width:2.5px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin{animation-duration:2.4s}}
 :is(.xbtn,.row):focus-visible{outline:2px solid var(--navy);outline-offset:2px}
 /* 2026-12-13 추천 10가지: 바로가기 4칸 · 아래에서 올라오는 판(찜·예약 열리는 날·가기 전 체크·대회·알려 주기) · 카드 새 줄 */
 .quick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:8px}
@@ -429,7 +440,7 @@ html:has(.sheet[open]){overflow:hidden}
   </details>
 
   <section class="card finder" id="finder" aria-label="공 찰 곳 찾기">
-    <div class="hd"><h2>공 찰 곳 찾기<small>칸을 눌러 골라요</small></h2><button class="tbtn" type="button" data-reset id="reset" hidden>조건 지우기</button></div>
+    <div class="hd"><h2><svg class="fi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/></svg>공 찰 곳 찾기<small>칸을 눌러 골라요</small></h2><button class="tbtn" type="button" data-reset id="reset" hidden>조건 지우기</button></div>
     <div class="tiles" id="tiles"></div>
     <div class="panel" id="panel" hidden></div>
     <button class="btn org go" type="button" data-go id="go"></button>
@@ -447,6 +458,7 @@ html:has(.sheet[open]){overflow:hidden}
   <div class="main">
     <section class="card mapcard" id="mapcard" aria-label="지도">
       <div class="hd"><h2 id="maptitle">전국 지도</h2><button class="ghost" type="button" id="me"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg>내 위치</button></div>
+      <p class="memsg" id="memsg" role="status" aria-live="polite" hidden></p>
       <div class="fig" id="fig">
         <svg id="map" role="img" aria-label="공 찰 곳 지도"><g id="g-base"></g><g id="g-sgg"></g><g id="g-top"></g><g id="g-tiles"></g><g id="ov"></g></svg>
         <div class="msg" id="mapmsg">지도 불러오는 중…</div>
@@ -455,7 +467,6 @@ html:has(.sheet[open]){overflow:hidden}
         <a class="osm" id="osm" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" hidden>© OpenStreetMap</a>
         <p class="tip up" id="tip">지역을 눌러 보세요</p>
       </div>
-      <p class="memsg" id="memsg" hidden></p>
       <div class="legend"><span><i style="background:var(--good)"></i>무료</span><span><i style="background:var(--cream);box-shadow:inset 0 0 0 2.5px var(--good)"></i>무료(확인 중)</span><span><i style="background:var(--orange)"></i>3만 원 미만</span><span><i style="background:var(--alert)"></i>3만 원 이상</span></div>
       <details class="maphelp"><summary>지도 보는 법<svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><p class="src" id="maphint">지역을 누르면 그 지역 지도로 커져요.</p></details>
     </section>
@@ -774,7 +785,7 @@ function pickPin(id){ st.fromCard = null; select(id, true); }   /* 핀 하나 �
 let meGu = false;
 function guAt(ll){ const sg = SG[CODE[st.region]]; if (!sg || !G) return 'all'; const [x,y] = XY(ll[0], ll[1]), els = svg.querySelectorAll('#g-sgg .unit'); let gu = 'all'; sg.u.forEach((u,i) => { try { if (gu === 'all' && els[i] && els[i].isPointInFill(new DOMPoint(x,y))) gu = u.g || u.n; } catch(e) {} }); return gu; }
 function useMe(ll){
-  st.me = ll; $('memsg').hidden = true;
+  st.me = ll; $('memsg').hidden = true; meBusy(false);
   let best = null; for (const p of P) { const d = distOf(ll, p); if (d && (!best || d.d < best.d)) best = {d:d.d, p}; }
   if (!best) return;
   st.region = best.p.sido; st.gu = 'all'; st.sel = null; st.selPin = null; st.stack = null; st.more = 12; ui.open = null; save();
@@ -1260,12 +1271,27 @@ document.addEventListener('click', e => {
   else if (el = q('[data-r]')) setRegion(el.dataset.r, null);
 });
 document.addEventListener('keydown', e => { const el = e.target.closest && e.target.closest('.pin,.rg,.gb'); if (el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); el.dispatchEvent(new MouseEvent('click',{bubbles:true})); } });
+/* 내 위치 (2026-12-14): 찾는 동안 버튼은 '찾는 중…'(돌아가는 표시), 바로 아래에 큰 안내. 처음엔 허락 창·GPS 때문에 몇 초 걸린다 */
+let meT = null, meHTML = '';
+function meBusy(on){
+  const b = $('me'); if (!meHTML) meHTML = b.innerHTML;
+  b.disabled = on; b.setAttribute('aria-busy', on);
+  b.innerHTML = on ? '<span class="spin" aria-hidden="true"></span>찾는 중…' : meHTML;
+  clearTimeout(meT);
+}
 $('me').addEventListener('click', () => {
-  const m = $('memsg'), say = t => { m.hidden = false; m.textContent = t; };
+  const m = $('memsg'), say = (h, busy) => { m.hidden = false; m.className = 'memsg' + (busy ? '' : ' err'); m.innerHTML = (busy ? '<span class="spin" aria-hidden="true"></span>' : '') + `<span>${h}</span>`; };
+  const fail = t => { meBusy(false); say(t + '<small>또는 위 찾기 상자에서 지역을 골라 주세요.</small>'); };
   if (!G) return say('지도를 불러온 뒤에 다시 눌러 주세요.');
-  if (!navigator.geolocation) return say('이 기기에서는 위치를 쓸 수 없어요. 지역을 골라 주세요.');
-  say('위치를 찾는 중이에요…');
-  navigator.geolocation.getCurrentPosition(p => useMe([p.coords.latitude, p.coords.longitude]), () => say('위치를 받지 못했어요. 지역을 눌러 찾아 주세요.'), {timeout: 8000, maximumAge: 600000});
+  if (!navigator.geolocation) return fail('이 기기에서는 위치를 쓸 수 없어요.');
+  meBusy(true);
+  say('내 위치를 찾고 있어요…<small>처음엔 10초쯤 걸릴 수 있어요. 위치 허락 창이 뜨면 \'허용\'을 눌러 주세요.</small>', true);
+  meT = setTimeout(() => say('조금만 더 기다려 주세요…<small>휴대폰이 위치를 잡는 중이에요.</small>', true), 6000);
+  navigator.geolocation.getCurrentPosition(p => useMe([p.coords.latitude, p.coords.longitude]), e => {
+    if (inApp) fail('인스타그램·카카오톡 안에서는 위치가 안 될 수 있어요.<small>오른쪽 위 ⋯ 메뉴 → \'다른 브라우저로 열기\' 뒤에 다시 눌러 주세요.</small>');
+    else if (e && e.code === 1) fail('위치 사용이 꺼져 있어요.<small>휴대폰이나 브라우저 설정에서 이 사이트의 위치를 허용해 주세요.</small>');
+    else fail('위치를 받지 못했어요.');
+  }, {timeout: 15000, maximumAge: 600000});
 });
 const dt = D.updated.replace(/^(\d+)-(\d+)-(\d+)$/, (m,y,mo,d) => `${+mo}월 ${+d}일`);
 $('upd').textContent = `공식 안내를 모은 전국 ${P.length}곳 · ${dt} 기준`;
