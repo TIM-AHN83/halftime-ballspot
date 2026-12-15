@@ -1343,7 +1343,7 @@ $('me').addEventListener('click', () => {
 function syncQ(){ const n = P.filter(match).length; $('qmsg').textContent = st.q ? n + '곳' : ''; $('qclear').hidden = !st.q; }
 let qT = 0;
 $('q').addEventListener('input', e => { clearTimeout(qT); qT = setTimeout(() => {
-  st.q = e.target.value.trim(); st.sel = null; st.stack = null; st.more = 12; renderAll(); syncQ();
+  st.q = e.target.value.trim(); if (st.q) { st.region = 'all'; st.gu = 'all'; save(); } st.sel = null; st.stack = null; st.more = 12; renderAll(); syncQ();
   if (st.q) track('search', {q_len: st.q.length, results: P.filter(match).length});
 }, 150); });
 $('qclear').addEventListener('click', () => { $('q').value = ''; st.q = ''; st.more = 12; renderAll(); syncQ(); $('q').focus(); });
